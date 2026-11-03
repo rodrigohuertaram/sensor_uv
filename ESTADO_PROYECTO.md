@@ -232,6 +232,7 @@ Se agregó la sección **"6. Mejoras a futuro"** al `HISTORIAL.md` (iPhone, carg
 - Regla de Jira: **no cambiar fechas** aunque el usuario adelante trabajo; solo poner las tareas "En curso" (o "Finalizada" cuando lo pida).
 
 **Pendientes menores (se llevan aquí, NO en Jira, por decisión del usuario 2026-10-13):**
+- **Revisar por qué está fallando la pantalla OLED** (anotado 2026-11-03 a pedido del usuario). Antecedentes: ruido en los cables del I2C (2026-10-28 se perdía ~10 % de los mensajes; el programa reintenta y baja la velocidad) y un apagón de la pantalla el 2026-10-30 (ahora repite todos los ajustes en cada imagen). Hay cambios sin subir de otra sesión en `dispositivo/src` (`i2c.cpp`/`i2c.h`, `pantalla.cpp`, `sensor_uv.cpp`, `config.h`, `main.cpp`, `prueba_componentes.cpp`). Ideas: cables cortos y soldados para GND/VCC de la pantalla, capacitor de 10–100 µF junto a la pantalla, revisar que las resistencias pull-up no estén duplicadas.
 - Base del **botón** y lugar del **interruptor** en la pared (Jira DT-66 quedó Finalizada aunque solo se hizo la del buzzer).
 - **"Barra"** removible que sujeta la XIAO por arriba.
 - **Imprimir la base de la XIAO con los pernos** (anotado 2026-10-26, relleno del 40 % como las demás).

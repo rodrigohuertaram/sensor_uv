@@ -456,6 +456,9 @@ Diseño acordado para cuando se programe la placa:
 - Se probó una alerta con marco que parpadea (sin poner la pantalla toda en blanco, donde se notan líneas negras al verla de lado), pero el usuario prefirió **dejarla como antes** (toda la pantalla alternando negro y blanco).
 - Recomendado para el armado final: GND y VCC de la pantalla con cables cortos directo a la XIAO y un capacitor de 10 a 100 µF entre VCC y GND junto a la pantalla.
 
+### Pendiente: revisar la pantalla — 2026-11-03
+- Se anotó como pendiente revisar **por qué está fallando la pantalla OLED** del dispositivo.
+
 ---
 
 ## 6. Mejoras a futuro
