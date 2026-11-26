@@ -7,6 +7,7 @@
 #   Carcasa_BIMO_v3.step / .stl      la carcasa modificada
 #   Soporte_XIAO.step / .stl         soporte de la XIAO (entra a presión en el piso)
 #   Retenedor_Bateria.step / .stl    retenedor de la batería (entra a presión en el piso)
+#   Tapa_Trasera.step / .stl         tapa de atrás (entra deslizándose desde arriba, 1 tornillo M2)
 # Las piezas sueltas se guardan acostadas, listas para imprimir.
 #
 # Ejes del modelo: X = ancho (batería en -X), Y = alto (patas en -Y, sensor en +Y),
@@ -70,6 +71,21 @@ RETEN_Z = (-19.0, 7.0)            # no llega a la pantalla (que empieza en z ≈
 RETEN_LENGUETA_X = (-11.5, -10.7)
 PESTANAS_Z = [(-19.0, -14.0), (2.0, 7.0)]   # sobre la batería; el cable sale por en medio
 PESTANA_GROSOR = 1.5
+
+# Tapa trasera: entra deslizándose desde arriba por la abertura de la pared de atrás.
+ABERTURA_X = 15.0                 # la abertura va de x = -15 a +15
+ABERTURA_FONDO_Y = -28.0          # donde se apoya la tapa
+TECHO_Y = 35.0
+PARED_ATRAS_Z = (-23.85, -19.8)   # grosor de la pared de atrás (la tapa queda al ras por fuera)
+RANURA_T_X = 20.0                 # arriba, por dentro, la ranura se ensancha a x = ±20
+RANURA_T_Z_FIN = -15.85
+TAPA_HOLGURA = 0.2
+CEJA_T_ALTO = 11.0                # ceja en "T" de y = 24 a 35 (queda arriba de la batería)
+PESTANA_TAPA = (5.0, 5.0, 1.5)    # medio ancho, alto y grosor de la pestaña del tornillo (abajo, por fuera)
+TORNILLO_Y = -30.5
+TORNILLO_PASO_D = 2.4             # agujero en la tapa para un tornillo M2
+TORNILLO_GUIA_D = 1.7             # agujero en la carcasa donde el M2 hace su rosca
+TORNILLO_LARGO = 6.0
 
 
 def caja(x0, x1, y0, y1, z0, z1):
@@ -177,19 +193,41 @@ cuerpo = cuerpo.cut(caja(RETEN_LENGUETA_X[0] - PRESION, RETEN_LENGUETA_X[1] + PR
                          PISO_INTERIOR_Y - LENGUETA_ALTO - 0.05, PISO_INTERIOR_Y + 0.05,
                          RETEN_Z[0] + 0.5 - PRESION, RETEN_Z[1] - 0.5 + PRESION))
 
+# ---------- 5. Tapa trasera (pieza aparte) ----------
+# Placa que llena la abertura, ceja en "T" arriba (engancha en la ranura del techo y no deja
+# que la tapa se salga hacia afuera) y pestaña abajo con un tornillo M2 (no deja que se suba).
+zf, zi = PARED_ATRAS_Z
+ax = ABERTURA_X - TAPA_HOLGURA
+tapa = caja(-ax, ax, ABERTURA_FONDO_Y, TECHO_Y, zf, zi)
+tx = RANURA_T_X - TAPA_HOLGURA
+tapa = tapa.fuse(caja(-tx, tx, TECHO_Y - CEJA_T_ALTO, TECHO_Y, zi, RANURA_T_Z_FIN - TAPA_HOLGURA))
+pw, ph, pg = PESTANA_TAPA
+tapa = tapa.fuse(caja(-pw, pw, ABERTURA_FONDO_Y - ph, ABERTURA_FONDO_Y + 0.01, zf, zf + pg))
+tornillo_eje = V(0, TORNILLO_Y, zf - 1)
+tapa = tapa.cut(Part.makeCylinder(TORNILLO_PASO_D / 2, pg + 2, tornillo_eje, V(0, 0, 1))).removeSplitter()
+# en la carcasa: hueco para la pestaña y agujero guía del tornillo
+cuerpo = cuerpo.cut(caja(-pw - TAPA_HOLGURA, pw + TAPA_HOLGURA, ABERTURA_FONDO_Y - ph - TAPA_HOLGURA,
+                         ABERTURA_FONDO_Y + 0.01, zf - 0.05, zf + pg))
+cuerpo = cuerpo.cut(Part.makeCylinder(TORNILLO_GUIA_D / 2, TORNILLO_LARGO + 0.5,
+                                      V(0, TORNILLO_Y, zf + pg - 0.01), V(0, 0, 1)))
+
 # ---------- Revisar y guardar ----------
 cuerpo = cuerpo.removeSplitter()
-for nombre, pieza in [("carcasa", cuerpo), ("soporte", soporte), ("retenedor", reten)]:
+for nombre, pieza in [("carcasa", cuerpo), ("soporte", soporte), ("retenedor", reten), ("tapa", tapa)]:
     if not pieza.isValid() or len(pieza.Solids) != 1:
         raise RuntimeError(f"La pieza '{nombre}' no quedó como una sola pieza válida.")
-for nombre, pieza in [("soporte", soporte), ("retenedor", reten)]:
-    choque = pieza.common(cuerpo).Volume
-    if choque > 0.05:
-        raise RuntimeError(f"El {nombre} choca con la carcasa ({choque:.2f} mm³).")
+for nombre, pieza in [("soporte", soporte), ("retenedor", reten), ("tapa", tapa)]:
+    comun = pieza.common(cuerpo)
+    if comun.Volume > 0.05:
+        b = comun.BoundBox
+        raise RuntimeError(f"La pieza '{nombre}' choca con la carcasa ({comun.Volume:.2f} mm³) en "
+                           f"x {b.XMin:.2f}..{b.XMax:.2f}, y {b.YMin:.2f}..{b.YMax:.2f}, z {b.ZMin:.2f}..{b.ZMax:.2f}.")
 
 guardar(Part.makeCompound([cuerpo] + piezas_sueltas), "Carcasa_BIMO_v3")
 guardar(soporte, "Soporte_XIAO_colocado")           # en su lugar dentro de la carcasa (para revisar)
 guardar(reten, "Retenedor_Bateria_colocado")
 guardar(acostar(soporte, -90), "Soporte_XIAO")        # placa hacia abajo, para imprimir
 guardar(acostar(reten, 90), "Retenedor_Bateria")
+guardar(tapa, "Tapa_Trasera_colocada")
+guardar(acostar(tapa, 0), "Tapa_Trasera")            # cara de afuera hacia abajo, ceja hacia arriba
 print("Listo en", CARPETA, flush=True)

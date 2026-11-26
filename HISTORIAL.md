@@ -363,6 +363,12 @@ Diseño acordado para cuando se programe la placa:
 - Archivos (en la carpeta de OneDrive del usuario): `Carcasa_BIMO_v3`, `Soporte_XIAO` y `Retenedor_Bateria` (.step y .stl, acostados para imprimir) y `*_colocado` (en su lugar, para revisar).
 - Orden de armado: batería → retenedor → XIAO en su soporte → soporte en el piso → pantalla → tapa.
 
+### Tapa trasera de la carcasa BMO — 2026-11-26
+- La abertura de atrás mide 30 mm de ancho (de y = −28 hasta arriba) en una pared de 4.05 mm; arriba, por dentro, la ranura se ensancha a 40 mm (forma de "T"). La batería queda a 0.7 mm de la pared de atrás, así que la tapa no puede llevar una ceja a todo lo largo.
+- **Tapa trasera** (`Tapa_Trasera`, 39.6 × 68 × 7.8 mm): placa que llena la abertura (0.2 mm de holgura por lado, al ras por fuera), **ceja en "T" arriba** (de y = 24 a 35, por encima de la batería) que engancha en la ranura del techo para que no se salga hacia afuera, y **pestaña abajo con un tornillo M2 × 6** (agujero de 2.4 en la tapa y de 1.7 en la carcasa) para que no se suba. Se mete deslizándola desde arriba.
+- Comprobado: entra sin chocar en todo el recorrido (75 mm), no choca con la batería, el retenedor ni el soporte de la XIAO, y una vez puesta no se mueve hacia afuera, hacia adentro ni hacia abajo.
+- `Ensamble_BMO_v3.step` ahora incluye la tapa.
+
 ### Primera impresión de las bases — 2026-10-12
 - Se imprimieron en PLA morado las bases de la XIAO, el sensor, la batería, el buzzer y la OLED (la del proyecto anterior), antes de lo previsto en el cronograma (30 oct).
 - Ajustes acordados en el diseño: pernos del sensor de 2.2 mm (no 2.4), perno del buzzer de 2.7 mm provisional, salida del cable de la batería de 8 mm y hueco de 8 × 4 mm bajo los pines del buzzer.
