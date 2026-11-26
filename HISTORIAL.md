@@ -374,6 +374,12 @@ Diseño acordado para cuando se programe la placa:
 - Para que el vidrio no vuelva a doblar la placa, se hizo **por dentro un hueco para el vidrio** de 25.34 × 17.5 mm (vidrio + 0.3 por lado) y 1.52 mm de fondo. Los pines de la pantalla van **arriba** (lado del sensor), así que el vidrio queda corrido hacia abajo (de y = −1.43 a 15.47 según la hoja técnica del tipo 26 × 26). La placa se apoya directo en la pared y el vidrio queda metido en la ventana.
 - Por fuera la carcasa no cambia, salvo que la ventana se ve un poco más grande (≈2.3 mm abajo y 0.3 mm a los lados), donde ahora se ve el borde negro del vidrio. Comprobado: la placa y el vidrio no chocan y la capa del frente queda igual.
 
+
+### Tapa que cubre la ranura del techo y batería sin juego — 2026-11-26
+- La ranura del techo por donde entra la tapa es más ancha de lo medido al principio: por dentro va de x = −22 a +23 (con un escalón del lado izquierdo). La ceja de la tapa ahora tiene esa misma forma (0.2 mm de holgura), así que **la ranura queda tapada** (antes se veían dos huecos en las puntas).
+- **Batería sin juego** (antes tenía 0.78 mm de lado y 3 mm hacia adelante y atrás): el hueco del piso se rehízo a la medida de la batería + 0.15 mm (10.15 × 30.15 mm) y el retenedor se acercó para dejar 10.15 mm. Se agregó al retenedor una pestaña que baja 3 mm por delante de la orilla de arriba de la batería, para que no se incline hacia la pantalla.
+- Comprobado con una maqueta de 10 × 30 × 50 mm: la batería no se mueve más de 0.3 mm en ninguna dirección ni se inclina; la tapa entra sin chocar y no se mueve. Las medidas de la batería están en `BATERIA_GROSOR`, `BATERIA_ANCHO` y `BATERIA_LARGO` del script: si la batería real mide distinto, se cambian ahí y se vuelve a correr.
+- Para meter el retenedor: levantarlo unos 4 mm, pasarlo sobre la batería y bajarlo hasta que entre la lengüeta en el piso.
 ### Primera impresión de las bases — 2026-10-12
 - Se imprimieron en PLA morado las bases de la XIAO, el sensor, la batería, el buzzer y la OLED (la del proyecto anterior), antes de lo previsto en el cronograma (30 oct).
 - Ajustes acordados en el diseño: pernos del sensor de 2.2 mm (no 2.4), perno del buzzer de 2.7 mm provisional, salida del cable de la batería de 8 mm y hueco de 8 × 4 mm bajo los pines del buzzer.

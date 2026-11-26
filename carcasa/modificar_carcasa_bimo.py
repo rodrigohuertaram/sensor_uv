@@ -62,23 +62,34 @@ LENGUETA_ALTO = 1.5
 LENGUETA_GROSOR = 1.0
 
 # Batería parada junto a la pared izquierda, en el hueco del piso.
+# Medidas de la batería: cambiarlas por las medidas reales (calibrador) para que no tenga juego.
+BATERIA_GROSOR = 10.0
+BATERIA_ANCHO = 30.0
+BATERIA_LARGO = 50.0              # algunas 103050 miden hasta 52–55
+BATERIA_JUEGO = 0.15              # espacio libre por dirección
 PARED_IZQ_X = -22.98
 BOLSILLO_FONDO_Y = -32.98
-BOLSILLO_X_DER = -12.3            # antes -13.0 (9.98 de ancho); ahora 10.68
-BOLSILLO_Z = (-19.14, 13.86)      # igual que el original (atrás pasa el riel de la tapa)
-BATERIA_LARGO = 50.0              # medir: algunas 103050 miden hasta 52–55
-RETEN_X = (-12.2, -10.7)          # placa del retenedor (1.5 de grueso); la batería puede medir hasta 10.7
-RETEN_Z = (-19.0, 7.0)            # no llega a la pantalla (que empieza en z ≈ 8.8)
-RETEN_LENGUETA_X = (-11.5, -10.7)
+BOLSILLO_ORIGINAL = ((-22.98, -13.0), (-19.14, 13.86))   # x, z del hueco del piso original (33 mm de largo)
+BOLSILLO_X_DER = PARED_IZQ_X + BATERIA_GROSOR + BATERIA_JUEGO
+BOLSILLO_Z = (-19.14, -19.14 + BATERIA_ANCHO + BATERIA_JUEGO)   # atrás pasa el riel de la tapa
+RETEN_X = (BOLSILLO_X_DER, BOLSILLO_X_DER + 1.5)          # la placa del retenedor toca la batería
+RETEN_Z = (-19.0, 7.0)            # no llega a la pantalla
+RETEN_LENGUETA_X = (RETEN_X[1] - 0.8, RETEN_X[1])
 PESTANAS_Z = [(-19.0, -14.0), (2.0, 7.0)]   # sobre la batería; el cable sale por en medio
 PESTANA_GROSOR = 1.5
+LABIO_ALTO = 3.0                  # cuánto baja la pestaña por delante de la batería
+LABIO_GROSOR = 1.0
+LABIO_X_MAX = -13.2               # la placa de la OLED empieza en x = -13
 
 # Tapa trasera: entra deslizándose desde arriba por la abertura de la pared de atrás.
 ABERTURA_X = 15.0                 # la abertura va de x = -15 a +15
 ABERTURA_FONDO_Y = -28.0          # donde se apoya la tapa
 TECHO_Y = 35.0
 PARED_ATRAS_Z = (-23.85, -19.8)   # grosor de la pared de atrás (la tapa queda al ras por fuera)
-RANURA_T_X = 20.0                 # arriba, por dentro, la ranura se ensancha a x = ±20
+# Arriba, por dentro, la ranura del techo se ensancha: de x = -22 a +23, y del lado izquierdo
+# (x de -22 a -20) es menos profunda (empieza en z = -18.99).
+RANURA_T_X = (-22.0, 23.0)
+RANURA_T_ESCALON = (-20.0, -18.99)
 RANURA_T_Z_FIN = -15.85
 TAPA_HOLGURA = 0.2
 CEJA_T_ALTO = 11.0                # ceja en "T" de y = 24 a 35 (queda arriba de la batería)
@@ -181,13 +192,23 @@ soporte = soporte.fuse(caja(lx[0], lx[1], y0 - LENGUETA_ALTO, y0 + 0.01, lz[0], 
 cuerpo = cuerpo.cut(caja(lx[0] - PRESION, lx[1] + PRESION, y0 - LENGUETA_ALTO - 0.05, y0 + 0.05,
                          lz[0] - PRESION, lz[1] + PRESION))
 
-# ---------- 4. Batería: hueco más ancho y retenedor (pieza aparte) ----------
-cuerpo = cuerpo.cut(caja(PARED_IZQ_X + 0.02, BOLSILLO_X_DER, BOLSILLO_FONDO_Y, PISO_INTERIOR_Y + 0.05,
+# ---------- 4. Batería: hueco a la medida (sin juego) y retenedor (pieza aparte) ----------
+# Rellenar el hueco original del piso y volver a cortarlo a la medida de la batería.
+(bx0, bx1), (bz0, bz1) = BOLSILLO_ORIGINAL
+cuerpo = cuerpo.fuse(caja(bx0 - 0.02, bx1 + 0.02, BOLSILLO_FONDO_Y - 0.02, PISO_INTERIOR_Y, bz0 - 0.02, bz1 + 0.02))
+cuerpo = cuerpo.cut(caja(PARED_IZQ_X, BOLSILLO_X_DER, BOLSILLO_FONDO_Y, PISO_INTERIOR_Y + 0.05,
                          BOLSILLO_Z[0], BOLSILLO_Z[1]))
 y_tapa = BOLSILLO_FONDO_Y + BATERIA_LARGO + 0.3
 reten = caja(RETEN_X[0], RETEN_X[1], PISO_INTERIOR_Y, y_tapa + PESTANA_GROSOR, RETEN_Z[0], RETEN_Z[1])
 for (za, zb) in PESTANAS_Z:
     reten = reten.fuse(caja(PARED_IZQ_X + 0.3, RETEN_X[1], y_tapa, y_tapa + PESTANA_GROSOR, za, zb))
+# Pestaña que baja por delante de la orilla de arriba de la batería, para que no se incline hacia
+# la pantalla. Solo del lado de la pared (x < -13.2), lejos de la placa de la OLED.
+z_frente = BOLSILLO_Z[1]
+reten = reten.fuse([caja(PARED_IZQ_X + 0.3, LABIO_X_MAX, y_tapa - LABIO_ALTO, y_tapa + PESTANA_GROSOR,
+                         z_frente, z_frente + LABIO_GROSOR),
+                    caja(PARED_IZQ_X + 0.3, LABIO_X_MAX, y_tapa, y_tapa + PESTANA_GROSOR,
+                         PESTANAS_Z[1][1] - 0.01, z_frente + 0.01)])
 reten = reten.fuse(caja(RETEN_LENGUETA_X[0], RETEN_LENGUETA_X[1], PISO_INTERIOR_Y - LENGUETA_ALTO,
                         PISO_INTERIOR_Y + 0.01, RETEN_Z[0] + 0.5, RETEN_Z[1] - 0.5)).removeSplitter()
 cuerpo = cuerpo.cut(caja(RETEN_LENGUETA_X[0] - PRESION, RETEN_LENGUETA_X[1] + PRESION,
@@ -200,8 +221,12 @@ cuerpo = cuerpo.cut(caja(RETEN_LENGUETA_X[0] - PRESION, RETEN_LENGUETA_X[1] + PR
 zf, zi = PARED_ATRAS_Z
 ax = ABERTURA_X - TAPA_HOLGURA
 tapa = caja(-ax, ax, ABERTURA_FONDO_Y, TECHO_Y, zf, zi)
-tx = RANURA_T_X - TAPA_HOLGURA
-tapa = tapa.fuse(caja(-tx, tx, TECHO_Y - CEJA_T_ALTO, TECHO_Y, zi, RANURA_T_Z_FIN - TAPA_HOLGURA))
+# ceja con la misma forma que la ranura del techo (para que la tape completa)
+(rx0, rx1), (ex, ez) = RANURA_T_X, RANURA_T_ESCALON
+zt = RANURA_T_Z_FIN - TAPA_HOLGURA
+y_ceja = (TECHO_Y - CEJA_T_ALTO, TECHO_Y)
+tapa = tapa.fuse([caja(ex + TAPA_HOLGURA, rx1 - TAPA_HOLGURA, y_ceja[0], y_ceja[1], zi, zt),
+                  caja(rx0 + TAPA_HOLGURA, ex + TAPA_HOLGURA + 0.01, y_ceja[0], y_ceja[1], ez + TAPA_HOLGURA, zt)])
 pw, ph, pg = PESTANA_TAPA
 tapa = tapa.fuse(caja(-pw, pw, ABERTURA_FONDO_Y - ph, ABERTURA_FONDO_Y + 0.01, zf, zf + pg))
 tornillo_eje = V(0, TORNILLO_Y, zf - 1)
