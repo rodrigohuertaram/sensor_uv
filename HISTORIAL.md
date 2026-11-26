@@ -369,6 +369,11 @@ Diseño acordado para cuando se programe la placa:
 - Comprobado: entra sin chocar en todo el recorrido (75 mm), no choca con la batería, el retenedor ni el soporte de la XIAO, y una vez puesta no se mueve hacia afuera, hacia adentro ni hacia abajo.
 - `Ensamble_BMO_v3.step` ahora incluye la tapa.
 
+### Pantalla sin bases en los pernos — 2026-11-26
+- A pedido del usuario se quitaron las bases (postes) de los pernos de la OLED: ahora son **solo pernos de Ø1.8 × 2 mm** que salen directo de la pared, a 22 × 22 mm.
+- Para que el vidrio no vuelva a doblar la placa, se hizo **por dentro un hueco para el vidrio** de 25.34 × 17.5 mm (vidrio + 0.3 por lado) y 1.52 mm de fondo. Los pines de la pantalla van **arriba** (lado del sensor), así que el vidrio queda corrido hacia abajo (de y = −1.43 a 15.47 según la hoja técnica del tipo 26 × 26). La placa se apoya directo en la pared y el vidrio queda metido en la ventana.
+- Por fuera la carcasa no cambia, salvo que la ventana se ve un poco más grande (≈2.3 mm abajo y 0.3 mm a los lados), donde ahora se ve el borde negro del vidrio. Comprobado: la placa y el vidrio no chocan y la capa del frente queda igual.
+
 ### Primera impresión de las bases — 2026-10-12
 - Se imprimieron en PLA morado las bases de la XIAO, el sensor, la batería, el buzzer y la OLED (la del proyecto anterior), antes de lo previsto en el cronograma (30 oct).
 - Ajustes acordados en el diseño: pernos del sensor de 2.2 mm (no 2.4), perno del buzzer de 2.7 mm provisional, salida del cable de la batería de 8 mm y hueco de 8 × 4 mm bajo los pines del buzzer.

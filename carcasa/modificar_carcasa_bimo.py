@@ -29,15 +29,16 @@ PRESION = 0.05           # por lado, para las lengüetas que entran a presión e
 PISO_EXTERIOR_Y = -35.0
 PISO_INTERIOR_Y = -29.95
 
-# Pantalla OLED (tipo 26 x 26: agujeros de 2.0 a 22 x 22; vidrio de 24.74 x 16.90 x 1.42,
-# cuya orilla queda a 1.05 mm del centro de dos de los agujeros)
+# Pantalla OLED (tipo 26 x 26: agujeros de 2.0 a 22 x 22; vidrio de 24.74 x 16.90 x 1.42 que va
+# de 6.05 a 22.95 mm desde la orilla de los pines). Los pines quedan arriba (lado del sensor).
 OLED_CENTRO = (0.0, 8.52)
 OLED_SEPARACION = 22.0
+OLED_PCB_LADO = 26.0
 OLED_PERNO_D = 1.8
-OLED_POSTE_D = 4.0
-OLED_POSTE_PLANO = 0.8   # el poste se corta en "D" a 0.8 mm del centro, del lado de la pantalla
-OLED_POSTE_ALTO = 1.8    # separa la placa de la pared para que el vidrio no toque la ventana
-OLED_PCB = 1.2
+OLED_PERNO_LARGO = 2.0   # atraviesa la placa (1.2) y sobra un poco
+VIDRIO_ANCHO = 24.74
+VIDRIO_DESDE_PINES = (6.05, 22.95)
+VIDRIO_GROSOR = 1.42
 PARED_FRONTAL_INTERIOR_Z = 13.8
 PERNOS_VIEJOS = [(-11.05, 19.80), (11.05, 19.80), (-11.05, -2.76), (11.05, -2.76)]  # Ø2.75
 PERNO_VIEJO_ALTO = 1.6
@@ -123,21 +124,21 @@ forma.read(ORIGINAL)
 solidos = sorted(forma.Solids, key=lambda s: s.Volume, reverse=True)
 cuerpo, piezas_sueltas = solidos[0], solidos[1:]   # el cuerpo y las 2 piezas pequeñas de la cara
 
-# ---------- 1. Pantalla: postes en "D" con pernos ----------
+# ---------- 1. Pantalla: pernos directo en la pared y hueco para el vidrio ----------
+# La placa se apoya directo en la pared; el vidrio entra en un hueco por dentro de la ventana.
 zp = PARED_FRONTAL_INTERIOR_Z
 for (x, y) in PERNOS_VIEJOS:
     cuerpo = cuerpo.cut(cilindro_z(x, y, 3.4, zp - PERNO_VIEJO_ALTO - 0.3, zp))
 cx, cy = OLED_CENTRO
 h = OLED_SEPARACION / 2
+v_y0 = cy + OLED_PCB_LADO / 2 - VIDRIO_DESDE_PINES[1] - HOLGURA   # pines arriba: el vidrio queda abajo
+v_y1 = cy + OLED_PCB_LADO / 2 - VIDRIO_DESDE_PINES[0] + HOLGURA
+v_x = VIDRIO_ANCHO / 2 + HOLGURA
+cuerpo = cuerpo.cut(caja(cx - v_x, cx + v_x, v_y0, v_y1, zp - 0.01, zp + VIDRIO_GROSOR + 0.1))
 for sx in (-1, 1):
     for sy in (-1, 1):
         x, y = cx + sx * h, cy + sy * h
-        poste = cilindro_z(x, y, OLED_POSTE_D, zp - OLED_POSTE_ALTO, zp + 0.01)
-        # quitar la parte del poste que mira hacia el centro de la pantalla (donde está el vidrio)
-        y_plano = y - sy * OLED_POSTE_PLANO
-        poste = poste.cut(caja(x - 3, x + 3, y_plano, y_plano - sy * 5, zp - 5, zp + 1))
-        perno = cilindro_z(x, y, OLED_PERNO_D, zp - OLED_POSTE_ALTO - OLED_PCB - 0.2, zp - OLED_POSTE_ALTO + 0.01)
-        cuerpo = cuerpo.fuse([poste, perno])
+        cuerpo = cuerpo.fuse(cilindro_z(x, y, OLED_PERNO_D, zp - OLED_PERNO_LARGO, zp + 0.3))
 
 # ---------- 2. USB-C vertical en el piso, entre las patas ----------
 y_pared = PISO_INTERIOR_Y - PARED_QUE_QUEDA
