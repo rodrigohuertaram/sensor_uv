@@ -347,6 +347,14 @@ Diseño acordado para cuando se programe la placa:
 - Con los componentes ya en mano: la base del **sensor** queda firme con pernos de **2.7 mm** y la de la **OLED** (rehecha: placa 26.7 × 26.6 mm + 0.3 mm por lado) con pernos de **2.4 mm**.
 - La **XIAO no tiene agujeros**, así que no puede llevar pernos. Propuesta: un **puente** sobre el USB-C en la pared de ese lado y una **pestaña de presión** del lado de los pines que no se usan (D8–D10); la "barra" queda de respaldo.
 
+
+### Carcasa BMO, versión 2 — 2026-11-26
+- La carcasa del usuario tiene forma de **BMO** (Hora de Aventura): cuerpo de 50 × 70 × 41 mm (97 × 100 mm con brazos y patas), paredes de 2 mm, tapa trasera deslizable que entra por arriba, hueco del sensor arriba, rejilla de 7 agujeros a los lados para el buzzer y hueco en el piso para la batería parada junto a la pared izquierda. Por dentro: 46 × 63 × 34 mm.
+- **Por qué se ondulaba la pantalla:** la ventana por dentro mide 24.65 × 15.15 mm y el vidrio de la OLED (tipo 26 × 26) mide 24.74 × 16.90 mm: el vidrio chocaba con la orilla y los pernos (Ø2.75, a 22.10 × 22.56) doblaban la placa.
+- Decisiones del usuario: **USB-C abajo, entre las patas**; el **botón redondo grande** de la cara (ya atraviesa la pared, Ø10) es el botón "Ya me reapliqué"; **ya no lleva interruptor de encendido**; pernos de la OLED a **22 × 22, Ø1.8**.
+- Script `carcasa/modificar_carcasa_bimo.py` (FreeCAD) que lee `Carcasa_BIMO.STEP` (sin modificarlo) y guarda `Carcasa_BIMO_v2.step/.stl` junto a él: quita los pernos viejos; pone 4 **postes de Ø4 × 1.8 mm** con **pernos de Ø1.8** a 22 × 22 (centro original de la pantalla), para que el vidrio no toque la pared; **hueco del USB-C** en el piso (conector + 0.3) con **rebaje por fuera de 12.4 × 7 × 4 mm** (el piso mide 5 mm); y **2 guías con ranura** que sujetan las orillas de la XIAO junto al USB-C (solo en los pines de las esquinas, que no se usan). Los archivos STEP no se suben al repositorio (es público).
+- Falta: émbolo y soporte del botón (se necesitan las medidas del botón), ventana del sensor con PTFE y comprobar la pieza impresa.
+
 ### Primera impresión de las bases — 2026-10-12
 - Se imprimieron en PLA morado las bases de la XIAO, el sensor, la batería, el buzzer y la OLED (la del proyecto anterior), antes de lo previsto en el cronograma (30 oct).
 - Ajustes acordados en el diseño: pernos del sensor de 2.2 mm (no 2.4), perno del buzzer de 2.7 mm provisional, salida del cable de la batería de 8 mm y hueco de 8 × 4 mm bajo los pines del buzzer.
