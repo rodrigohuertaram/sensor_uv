@@ -355,6 +355,14 @@ Diseño acordado para cuando se programe la placa:
 - Script `carcasa/modificar_carcasa_bimo.py` (FreeCAD) que lee `Carcasa_BIMO.STEP` (sin modificarlo) y guarda `Carcasa_BIMO_v2.step/.stl` junto a él: quita los pernos viejos; pone 4 **postes de Ø4 × 1.8 mm** con **pernos de Ø1.8** a 22 × 22 (centro original de la pantalla), para que el vidrio no toque la pared; **hueco del USB-C** en el piso (conector + 0.3) con **rebaje por fuera de 12.4 × 7 × 4 mm** (el piso mide 5 mm); y **2 guías con ranura** que sujetan las orillas de la XIAO junto al USB-C (solo en los pines de las esquinas, que no se usan). Los archivos STEP no se suben al repositorio (es público).
 - Falta: émbolo y soporte del botón (se necesitan las medidas del botón), ventana del sensor con PTFE y comprobar la pieza impresa.
 
+### Carcasa BMO, versión 3 — 2026-11-26
+- A pedido del usuario: (1) la XIAO va **parada, con el USB-C hacia abajo**, en un **soporte aparte que entra a presión** en una ranura del piso; (2) el hueco del USB-C se puso **en vertical** (rebaje de 7 × 12.4 mm), porque el horizontal quedaba a 0.3 mm de las patas; (3) los postes de la OLED invadían ~1 mm el vidrio: ahora son en **"D"** (planos a 0.8 mm del centro, del lado de la pantalla); (4) **retenedor de la batería** removible que entra a presión en el piso, la presiona contra la pared izquierda y la detiene por arriba con dos pestañas (el cable sale por en medio).
+- **Soporte de la XIAO:** la cara de abajo de la placa (BAT+ y BAT−) mira hacia la batería; 4 patas de 3 mm en las esquinas para las soldaduras, ventana para los cables, canales con ceja de 0.6 mm solo en los pines de las esquinas (sin usar) y un tope arriba. La placa entra deslizándose desde abajo hasta el tope; luego el soporte se mete en el piso con el USB-C en su hueco.
+- El hueco de la batería se ensanchó de 9.98 a 10.68 mm (no se alargó hacia atrás porque ahí pasa el riel de la tapa).
+- Comprobado con maquetas de cada pieza: la XIAO, el conector, la batería (10 y 10.5 mm), la placa y el vidrio de la OLED (en las dos orientaciones) no chocan con la carcasa ni entre sí. **Única excepción:** si la batería mide más de 10.0 mm, roza la orilla de la placa de la OLED (por dentro, zona de 0.1 mm).
+- Archivos (en la carpeta de OneDrive del usuario): `Carcasa_BIMO_v3`, `Soporte_XIAO` y `Retenedor_Bateria` (.step y .stl, acostados para imprimir) y `*_colocado` (en su lugar, para revisar).
+- Orden de armado: batería → retenedor → XIAO en su soporte → soporte en el piso → pantalla → tapa.
+
 ### Primera impresión de las bases — 2026-10-12
 - Se imprimieron en PLA morado las bases de la XIAO, el sensor, la batería, el buzzer y la OLED (la del proyecto anterior), antes de lo previsto en el cronograma (30 oct).
 - Ajustes acordados en el diseño: pernos del sensor de 2.2 mm (no 2.4), perno del buzzer de 2.7 mm provisional, salida del cable de la batería de 8 mm y hueco de 8 × 4 mm bajo los pines del buzzer.

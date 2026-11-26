@@ -1,11 +1,16 @@
-# Modificaciones a la carcasa BMO (Carcasa_BIMO.STEP del usuario) para la versión 2.
+# Modificaciones a la carcasa BMO (Carcasa_BIMO.STEP del usuario).
 #
 # Cómo correrlo (PowerShell, desde la carpeta del proyecto):
 #   & "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" carcasa\modificar_carcasa_bimo.py
 #
-# Lee el STEP original (no lo modifica) y guarda Carcasa_BIMO_v2.step / .stl junto a él.
-# Ejes del modelo: X = ancho, Y = alto (patas en -Y, sensor en +Y), Z = profundidad
-# (cara con la pantalla en +Z, tapa deslizable en -Z). Medidas en mm.
+# Lee el STEP original (no lo modifica) y guarda junto a él:
+#   Carcasa_BIMO_v3.step / .stl      la carcasa modificada
+#   Soporte_XIAO.step / .stl         soporte de la XIAO (entra a presión en el piso)
+#   Retenedor_Bateria.step / .stl    retenedor de la batería (entra a presión en el piso)
+# Las piezas sueltas se guardan acostadas, listas para imprimir.
+#
+# Ejes del modelo: X = ancho (batería en -X), Y = alto (patas en -Y, sensor en +Y),
+# Z = profundidad (pantalla en +Z, tapa deslizable en -Z). Medidas en mm.
 
 import os
 
@@ -17,62 +22,93 @@ ORIGINAL = (r"C:\Users\rodri\OneDrive\Documents\Rodrigo\Ibero\Semestres\Semestre
 CARPETA = os.path.dirname(ORIGINAL)
 V = App.Vector
 
-# --- Medidas (cambiar aquí) ---
-# Pantalla OLED (tipo 26 x 26 mm: agujeros de 2.0 a 22 x 22, vidrio de 24.74 x 16.90 x 1.42)
-OLED_CENTRO = (0.0, 8.52)         # centro de los 4 agujeros (el mismo de los pernos originales)
-OLED_SEPARACION = 22.0            # entre centros, en X y en Y
-OLED_PERNO_D = 1.8                # agujero de 2.0 - 0.2
-OLED_POSTE_D = 4.0
-OLED_POSTE_ALTO = 1.8             # separa la placa de la pared para que el vidrio no choque
-OLED_PCB = 1.2                    # grosor de la placa de la pantalla
-PARED_FRONTAL_INTERIOR_Z = 13.8   # cara interior de la pared de la pantalla
-PERNOS_VIEJOS = [(-11.05, 19.80), (11.05, 19.80), (-11.05, -2.76), (11.05, -2.76)]  # Ø2.75 a 22.10 × 22.56
-PERNO_VIEJO_ALTO = 1.6
-
-# USB-C de la XIAO en el piso, entre las patas
+# ---------------- Medidas (cambiar aquí) ----------------
+HOLGURA = 0.3            # alrededor de las piezas que entran en un hueco
+PRESION = 0.05           # por lado, para las lengüetas que entran a presión en el piso
 PISO_EXTERIOR_Y = -35.0
 PISO_INTERIOR_Y = -29.95
-USB_CENTRO_X = 0.0
-USB_CENTRO_Z = -8.0
+
+# Pantalla OLED (tipo 26 x 26: agujeros de 2.0 a 22 x 22; vidrio de 24.74 x 16.90 x 1.42,
+# cuya orilla queda a 1.05 mm del centro de dos de los agujeros)
+OLED_CENTRO = (0.0, 8.52)
+OLED_SEPARACION = 22.0
+OLED_PERNO_D = 1.8
+OLED_POSTE_D = 4.0
+OLED_POSTE_PLANO = 0.8   # el poste se corta en "D" a 0.8 mm del centro, del lado de la pantalla
+OLED_POSTE_ALTO = 1.8    # separa la placa de la pared para que el vidrio no toque la ventana
+OLED_PCB = 1.2
+PARED_FRONTAL_INTERIOR_Z = 13.8
+PERNOS_VIEJOS = [(-11.05, 19.80), (11.05, 19.80), (-11.05, -2.76), (11.05, -2.76)]  # Ø2.75
+PERNO_VIEJO_ALTO = 1.6
+
+# XIAO parada, con el USB-C hacia abajo (entre las patas). La placa queda en el plano Y-Z:
+# componentes hacia +X, cara de abajo (BAT+ y BAT-) hacia la batería (-X).
+XIAO_LARGO, XIAO_ANCHO, XIAO_PCB = 21.0, 17.8, 1.0
 USB_ANCHO, USB_ALTO = 8.94, 3.26
-HOLGURA = 0.3
-REBAJE_ANCHO, REBAJE_ALTO = 12.4, 7.0   # para el plástico del cable (entre patas hay 13 mm)
-PARED_QUE_QUEDA = 1.05                  # pared del piso que queda junto al conector
+USB_CENTRO_X = 0.0
+USB_CENTRO_Z = -3.0
+REBAJE_X, REBAJE_Z = 7.0, 12.4    # para el plástico del cable (entre las patas hay 13 mm)
+PARED_QUE_QUEDA = 1.05            # del piso, junto al conector
+SOPORTE_PATAS = 3.0               # espacio detrás de la placa para soldar BAT+ y BAT-
+SOPORTE_PLACA = 1.5
+SOPORTE_ESQUINA = 2.5             # tamaño de las patas y los canales (solo en los pines de las esquinas)
+CANAL_PARED = 1.2
+CEJA = 0.6                        # cuánto cubre el canal la cara de la placa (pines de esquina sin usar)
+CEJA_GROSOR = 0.8
+TOPE_GROSOR = 1.5
+LENGUETA_ALTO = 1.5
+LENGUETA_GROSOR = 1.0
 
-# Guías de la XIAO (sujetan las orillas junto al USB-C, en los pines de las esquinas que no se usan)
-XIAO_ANCHO = 17.8
-XIAO_PCB = 1.0
-GUIA_ALTO = 3.5        # sobre el piso
-GUIA_GROSOR_X = 3.0
-GUIA_GROSOR_Z = 7.0
-RANURA_HOLGURA = 0.2   # total en el grosor de la placa
-RANURA_PROFUNDIDAD = 1.0
+# Batería parada junto a la pared izquierda, en el hueco del piso.
+PARED_IZQ_X = -22.98
+BOLSILLO_FONDO_Y = -32.98
+BOLSILLO_X_DER = -12.3            # antes -13.0 (9.98 de ancho); ahora 10.68
+BOLSILLO_Z = (-19.14, 13.86)      # igual que el original (atrás pasa el riel de la tapa)
+BATERIA_LARGO = 50.0              # medir: algunas 103050 miden hasta 52–55
+RETEN_X = (-12.2, -10.7)          # placa del retenedor (1.5 de grueso); la batería puede medir hasta 10.7
+RETEN_Z = (-19.0, 7.0)            # no llega a la pantalla (que empieza en z ≈ 8.8)
+RETEN_LENGUETA_X = (-11.5, -10.7)
+PESTANAS_Z = [(-19.0, -14.0), (2.0, 7.0)]   # sobre la batería; el cable sale por en medio
+PESTANA_GROSOR = 1.5
 
-forma = Part.Shape()
-forma.read(ORIGINAL)
-solidos = sorted(forma.Solids, key=lambda s: s.Volume, reverse=True)
-cuerpo, piezas_sueltas = solidos[0], solidos[1:]   # el cuerpo y las 2 piezas pequeñas de la cara
+
+def caja(x0, x1, y0, y1, z0, z1):
+    return Part.makeBox(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0), V(min(x0, x1), min(y0, y1), min(z0, z1)))
 
 
 def cilindro_z(x, y, d, z0, z1):
     return Part.makeCylinder(d / 2, z1 - z0, V(x, y, z0), V(0, 0, 1))
 
 
-def caja(x0, x1, y0, y1, z0, z1):
-    return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
+def ovalo_vertical(cx, cz, ancho_x, largo_z, y0, y1):
+    """Hueco del USB-C con extremos redondos, largo en Z, a lo largo de Y."""
+    r = ancho_x / 2
+    centro = caja(cx - r, cx + r, y0, y1, cz - largo_z / 2 + r, cz + largo_z / 2 - r)
+    puntas = [Part.makeCylinder(r, y1 - y0, V(cx, y0, cz + s * (largo_z / 2 - r)), V(0, 1, 0)) for s in (-1, 1)]
+    return centro.fuse(puntas)
 
 
-def ovalo_y(cx, cz, ancho, alto, y0, y1):
-    """Forma de USB-C (extremos redondos) a lo largo de Y."""
-    r = alto / 2
-    centro = caja(cx - ancho / 2 + r, cx + ancho / 2 - r, y0, y1, cz - r, cz + r)
-    lados = [Part.makeCylinder(r, y1 - y0, V(cx + s * (ancho / 2 - r), y0, cz), V(0, 1, 0)) for s in (-1, 1)]
-    return centro.fuse(lados)
+def guardar(forma, nombre):
+    forma.exportStep(os.path.join(CARPETA, nombre + ".step"))
+    forma.exportStl(os.path.join(CARPETA, nombre + ".stl"))
 
 
+def acostar(forma, angulo_y):
+    """Gira la pieza para imprimirla acostada y la apoya en z = 0."""
+    f = forma.copy()
+    f.rotate(V(0, 0, 0), V(0, 1, 0), angulo_y)
+    b = f.BoundBox
+    f.translate(V(-b.XMin, -b.YMin, -b.ZMin))
+    return f
+
+
+forma = Part.Shape()
+forma.read(ORIGINAL)
+solidos = sorted(forma.Solids, key=lambda s: s.Volume, reverse=True)
+cuerpo, piezas_sueltas = solidos[0], solidos[1:]   # el cuerpo y las 2 piezas pequeñas de la cara
+
+# ---------- 1. Pantalla: postes en "D" con pernos ----------
 zp = PARED_FRONTAL_INTERIOR_Z
-
-# 1. Pantalla: quitar pernos viejos, poner postes + pernos nuevos.
 for (x, y) in PERNOS_VIEJOS:
     cuerpo = cuerpo.cut(cilindro_z(x, y, 3.4, zp - PERNO_VIEJO_ALTO - 0.3, zp))
 cx, cy = OLED_CENTRO
@@ -81,38 +117,79 @@ for sx in (-1, 1):
     for sy in (-1, 1):
         x, y = cx + sx * h, cy + sy * h
         poste = cilindro_z(x, y, OLED_POSTE_D, zp - OLED_POSTE_ALTO, zp + 0.01)
+        # quitar la parte del poste que mira hacia el centro de la pantalla (donde está el vidrio)
+        y_plano = y - sy * OLED_POSTE_PLANO
+        poste = poste.cut(caja(x - 3, x + 3, y_plano, y_plano - sy * 5, zp - 5, zp + 1))
         perno = cilindro_z(x, y, OLED_PERNO_D, zp - OLED_POSTE_ALTO - OLED_PCB - 0.2, zp - OLED_POSTE_ALTO + 0.01)
         cuerpo = cuerpo.fuse([poste, perno])
 
-# 2. USB-C en el piso.
-y_pared = PISO_EXTERIOR_Y + (PISO_INTERIOR_Y - PISO_EXTERIOR_Y - PARED_QUE_QUEDA)
-rebaje = caja(USB_CENTRO_X - REBAJE_ANCHO / 2, USB_CENTRO_X + REBAJE_ANCHO / 2,
-              PISO_EXTERIOR_Y - 1, y_pared, USB_CENTRO_Z - REBAJE_ALTO / 2, USB_CENTRO_Z + REBAJE_ALTO / 2)
-hueco = ovalo_y(USB_CENTRO_X, USB_CENTRO_Z, USB_ANCHO + 2 * HOLGURA, USB_ALTO + 2 * HOLGURA,
-                y_pared - 0.5, PISO_INTERIOR_Y + 0.5)
-cuerpo = cuerpo.cut(rebaje).cut(hueco)
+# ---------- 2. USB-C vertical en el piso, entre las patas ----------
+y_pared = PISO_INTERIOR_Y - PARED_QUE_QUEDA
+cuerpo = cuerpo.cut(caja(USB_CENTRO_X - REBAJE_X / 2, USB_CENTRO_X + REBAJE_X / 2, PISO_EXTERIOR_Y - 1, y_pared,
+                         USB_CENTRO_Z - REBAJE_Z / 2, USB_CENTRO_Z + REBAJE_Z / 2))
+cuerpo = cuerpo.cut(ovalo_vertical(USB_CENTRO_X, USB_CENTRO_Z, USB_ALTO + 2 * HOLGURA, USB_ANCHO + 2 * HOLGURA,
+                                   y_pared - 0.5, PISO_INTERIOR_Y + 0.5))
 
-# 3. Guías de la XIAO. El conector va en la cara de arriba de la placa (hacia la pantalla).
-placa_arriba_z = USB_CENTRO_Z - USB_ALTO / 2
-placa_abajo_z = placa_arriba_z - XIAO_PCB
-borde = XIAO_ANCHO / 2 + RANURA_HOLGURA / 2
-for s in (-1, 1):
-    x_in = s * (borde - RANURA_PROFUNDIDAD)
-    x_out = s * (borde - RANURA_PROFUNDIDAD + GUIA_GROSOR_X)
-    zc = (placa_arriba_z + placa_abajo_z) / 2
-    guia = caja(min(x_in, x_out), max(x_in, x_out), PISO_INTERIOR_Y - 0.5, PISO_INTERIOR_Y + GUIA_ALTO,
-                zc - GUIA_GROSOR_Z / 2, zc + GUIA_GROSOR_Z / 2)
-    # Ranura: desde la cara interior de la guía hasta la orilla de la placa (1 mm de profundidad).
-    x_a, x_b = x_in - s * 0.1, s * borde
-    ranura = caja(min(x_a, x_b), max(x_a, x_b), PISO_INTERIOR_Y, PISO_INTERIOR_Y + GUIA_ALTO + 1,
-                  placa_abajo_z - RANURA_HOLGURA / 2, placa_arriba_z + RANURA_HOLGURA / 2)
-    cuerpo = cuerpo.fuse(guia.cut(ranura))
+# ---------- 3. Soporte de la XIAO (pieza aparte) ----------
+cara_arriba_x = USB_CENTRO_X - USB_ALTO / 2          # el conector va sobre la cara de componentes
+cara_abajo_x = cara_arriba_x - XIAO_PCB
+patas_x = cara_abajo_x - SOPORTE_PATAS
+placa_x = patas_x - SOPORTE_PLACA
+y0 = PISO_INTERIOR_Y                                  # la orilla del USB-C se apoya en el piso
+y1 = y0 + XIAO_LARGO
+z_bordes = (USB_CENTRO_Z - XIAO_ANCHO / 2, USB_CENTRO_Z + XIAO_ANCHO / 2)
+hz = 0.1                                              # holgura de la placa en los canales
+z_ext = (z_bordes[0] - hz - CANAL_PARED, z_bordes[1] + hz + CANAL_PARED)
 
+soporte = caja(placa_x, patas_x, y0, y1 + hz + TOPE_GROSOR, z_ext[0], z_ext[1])
+# ventana para sacar los cables de BAT+ y BAT- hacia la batería
+soporte = soporte.cut(caja(placa_x - 1, patas_x + 1, y0 + SOPORTE_ESQUINA, y1 - SOPORTE_ESQUINA,
+                           z_bordes[0] + SOPORTE_ESQUINA, z_bordes[1] - SOPORTE_ESQUINA))
+for (ya, yb) in [(y0, y0 + SOPORTE_ESQUINA), (y1 - SOPORTE_ESQUINA, y1)]:
+    for lado in (0, 1):
+        zb = z_bordes[lado]
+        s = -1 if lado == 0 else 1
+        # pata detrás de la esquina
+        soporte = soporte.fuse(caja(patas_x - 0.01, cara_abajo_x, ya, yb, zb - s * SOPORTE_ESQUINA, zb + s * hz))
+        # canal: pared al lado de la orilla + ceja sobre la cara (solo pines de esquina, sin usar)
+        pared = caja(patas_x - 0.01, cara_arriba_x + 0.1 + CEJA_GROSOR, ya, yb, zb + s * hz, zb + s * (hz + CANAL_PARED))
+        ceja = caja(cara_arriba_x + 0.1, cara_arriba_x + 0.1 + CEJA_GROSOR, ya, yb, zb - s * CEJA, zb + s * hz)
+        soporte = soporte.fuse([pared, ceja])
+# tope arriba: la placa entra desde abajo hasta chocar aquí (no tapa la cara de componentes)
+soporte = soporte.fuse(caja(placa_x, cara_arriba_x, y1 + hz, y1 + hz + TOPE_GROSOR, z_ext[0], z_ext[1]))
+# lengüeta que entra a presión en el piso
+lx = (placa_x + 0.25, placa_x + 0.25 + LENGUETA_GROSOR)
+lz = (z_ext[0] + 0.5, z_ext[1] - 0.5)
+soporte = soporte.fuse(caja(lx[0], lx[1], y0 - LENGUETA_ALTO, y0 + 0.01, lz[0], lz[1])).removeSplitter()
+cuerpo = cuerpo.cut(caja(lx[0] - PRESION, lx[1] + PRESION, y0 - LENGUETA_ALTO - 0.05, y0 + 0.05,
+                         lz[0] - PRESION, lz[1] + PRESION))
+
+# ---------- 4. Batería: hueco más ancho y retenedor (pieza aparte) ----------
+cuerpo = cuerpo.cut(caja(PARED_IZQ_X + 0.02, BOLSILLO_X_DER, BOLSILLO_FONDO_Y, PISO_INTERIOR_Y + 0.05,
+                         BOLSILLO_Z[0], BOLSILLO_Z[1]))
+y_tapa = BOLSILLO_FONDO_Y + BATERIA_LARGO + 0.3
+reten = caja(RETEN_X[0], RETEN_X[1], PISO_INTERIOR_Y, y_tapa + PESTANA_GROSOR, RETEN_Z[0], RETEN_Z[1])
+for (za, zb) in PESTANAS_Z:
+    reten = reten.fuse(caja(PARED_IZQ_X + 0.3, RETEN_X[1], y_tapa, y_tapa + PESTANA_GROSOR, za, zb))
+reten = reten.fuse(caja(RETEN_LENGUETA_X[0], RETEN_LENGUETA_X[1], PISO_INTERIOR_Y - LENGUETA_ALTO,
+                        PISO_INTERIOR_Y + 0.01, RETEN_Z[0] + 0.5, RETEN_Z[1] - 0.5)).removeSplitter()
+cuerpo = cuerpo.cut(caja(RETEN_LENGUETA_X[0] - PRESION, RETEN_LENGUETA_X[1] + PRESION,
+                         PISO_INTERIOR_Y - LENGUETA_ALTO - 0.05, PISO_INTERIOR_Y + 0.05,
+                         RETEN_Z[0] + 0.5 - PRESION, RETEN_Z[1] - 0.5 + PRESION))
+
+# ---------- Revisar y guardar ----------
 cuerpo = cuerpo.removeSplitter()
-if not cuerpo.isValid() or len(cuerpo.Solids) != 1:
-    raise RuntimeError("La carcasa modificada no quedó como una sola pieza válida.")
+for nombre, pieza in [("carcasa", cuerpo), ("soporte", soporte), ("retenedor", reten)]:
+    if not pieza.isValid() or len(pieza.Solids) != 1:
+        raise RuntimeError(f"La pieza '{nombre}' no quedó como una sola pieza válida.")
+for nombre, pieza in [("soporte", soporte), ("retenedor", reten)]:
+    choque = pieza.common(cuerpo).Volume
+    if choque > 0.05:
+        raise RuntimeError(f"El {nombre} choca con la carcasa ({choque:.2f} mm³).")
 
-final = Part.makeCompound([cuerpo] + piezas_sueltas)
-final.exportStep(os.path.join(CARPETA, "Carcasa_BIMO_v2.step"))
-final.exportStl(os.path.join(CARPETA, "Carcasa_BIMO_v2.stl"))
-print("Listo:", os.path.join(CARPETA, "Carcasa_BIMO_v2.step"), "volumen", round(cuerpo.Volume, 1))
+guardar(Part.makeCompound([cuerpo] + piezas_sueltas), "Carcasa_BIMO_v3")
+guardar(soporte, "Soporte_XIAO_colocado")           # en su lugar dentro de la carcasa (para revisar)
+guardar(reten, "Retenedor_Bateria_colocado")
+guardar(acostar(soporte, -90), "Soporte_XIAO")        # placa hacia abajo, para imprimir
+guardar(acostar(reten, 90), "Retenedor_Bateria")
+print("Listo en", CARPETA, flush=True)
