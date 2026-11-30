@@ -6,7 +6,7 @@
 # Lee el STEP original (no lo modifica) y guarda junto a él:
 #   Carcasa_BIMO_v3.step / .stl      la carcasa modificada
 #   Soporte_XIAO.step / .stl         soporte de la XIAO (entra a presión en el piso)
-#   Tapa_Trasera.step / .stl         tapa de atrás (entra deslizándose desde arriba, 1 tornillo M2)
+#   Tapa_Trasera.step / .stl         tapa de atrás (entra deslizándose desde arriba y cierra con clic)
 # Las piezas sueltas se guardan acostadas, listas para imprimir.
 #
 # Ejes del modelo: X = ancho (batería en -X), Y = alto (patas en -Y, sensor en +Y),
@@ -90,11 +90,19 @@ RANURA_T_ESCALON = (-20.0, -18.99)
 RANURA_T_Z_FIN = -15.85
 TAPA_HOLGURA = 0.2
 CEJA_T_ALTO = 11.0                # ceja en "T" de y = 24 a 35 (queda arriba de la batería)
-PESTANA_TAPA = (5.0, 5.0, 1.5)    # medio ancho, alto y grosor de la pestaña del tornillo (abajo, por fuera)
-TORNILLO_Y = -30.5
-TORNILLO_PASO_D = 2.4             # agujero en la tapa para un tornillo M2
-TORNILLO_GUIA_D = 1.7             # agujero en la carcasa donde el M2 hace su rosca
-TORNILLO_LARGO = 6.0
+DEDO_X_MAX = -13.3                # "dedo" que baja de la ceja y detiene la batería por arriba
+# Clic (como la tapa de pilas de un control remoto): lengüeta flexible abajo, al centro, con un
+# diente que sale por una ventanita de la pared de abajo. Para abrir: empujar el diente y subir la tapa.
+LENGUETA_MEDIO_ANCHO = 5.0
+LENGUETA_GROSOR_CLIC = 1.2
+LENGUETA_LIBRE_HASTA_Y = -16.0    # la lengüeta queda libre desde abajo hasta aquí (se dobla)
+CORTE_U = 1.0                     # ancho de los cortes a los lados de la lengüeta
+PUNTA_Y = -32.0                   # hasta dónde baja la lengüeta (dentro de la pared de abajo)
+PIEL = 0.6                        # pared de afuera que queda frente a la lengüeta (con la ventanita)
+RANURA_CLIC_FONDO_Z = -21.0       # fondo de la ranura donde se mueve la lengüeta (queda 1.2 de pared)
+DIENTE = (2.7, -31.6, -30.4)      # medio ancho, y de abajo, y de arriba
+RAMPA = 0.8
+VENTANA = (3.0, -31.8, -30.2)     # medio ancho, y de abajo, y de arriba
 
 
 def caja(x0, x1, y0, y1, z0, z1):
@@ -206,9 +214,10 @@ cuerpo = cuerpo.fuse([
 cuerpo = cuerpo.cut(caja(PARED_IZQ_X, BOLSILLO_X_DER, BOLSILLO_FONDO_Y, PISO_INTERIOR_Y + CUNA_ALTO + 1,
                          BOLSILLO_Z[0], BOLSILLO_Z[1]))
 
-# ---------- 5. Tapa trasera (pieza aparte) ----------
-# Placa que llena la abertura, ceja en "T" arriba (engancha en la ranura del techo y no deja
-# que la tapa se salga hacia afuera) y pestaña abajo con un tornillo M2 (no deja que se suba).
+# ---------- 5. Tapa trasera con clic (pieza aparte) ----------
+# Placa que llena la abertura; ceja en "T" arriba (engancha en la ranura del techo para que no se
+# salga hacia afuera) con un "dedo" que detiene la batería por arriba; y abajo una lengüeta con
+# un diente que hace clic en una ventanita de la pared (para que no se suba).
 zf, zi = PARED_ATRAS_Z
 ax = ABERTURA_X - TAPA_HOLGURA
 tapa = caja(-ax, ax, ABERTURA_FONDO_Y, TECHO_Y, zf, zi)
@@ -218,15 +227,32 @@ zt = RANURA_T_Z_FIN - TAPA_HOLGURA
 y_ceja = (TECHO_Y - CEJA_T_ALTO, TECHO_Y)
 tapa = tapa.fuse([caja(ex + TAPA_HOLGURA, rx1 - TAPA_HOLGURA, y_ceja[0], y_ceja[1], zi, zt),
                   caja(rx0 + TAPA_HOLGURA, ex + TAPA_HOLGURA + 0.01, y_ceja[0], y_ceja[1], ez + TAPA_HOLGURA, zt)])
-pw, ph, pg = PESTANA_TAPA
-tapa = tapa.fuse(caja(-pw, pw, ABERTURA_FONDO_Y - ph, ABERTURA_FONDO_Y + 0.01, zf, zf + pg))
-tornillo_eje = V(0, TORNILLO_Y, zf - 1)
-tapa = tapa.cut(Part.makeCylinder(TORNILLO_PASO_D / 2, pg + 2, tornillo_eje, V(0, 0, 1))).removeSplitter()
-# en la carcasa: hueco para la pestaña y agujero guía del tornillo
-cuerpo = cuerpo.cut(caja(-pw - TAPA_HOLGURA, pw + TAPA_HOLGURA, ABERTURA_FONDO_Y - ph - TAPA_HOLGURA,
-                         ABERTURA_FONDO_Y + 0.01, zf - 0.05, zf + pg))
-cuerpo = cuerpo.cut(Part.makeCylinder(TORNILLO_GUIA_D / 2, TORNILLO_LARGO + 0.5,
-                                      V(0, TORNILLO_Y, zf + pg - 0.01), V(0, 0, 1)))
+# dedo sobre la batería (del lado de la pared; la forma sigue el escalón de la ranura)
+y_bat_arriba = BOLSILLO_FONDO_Y + BATERIA_LARGO + BATERIA_JUEGO
+tapa = tapa.fuse([caja(ex + TAPA_HOLGURA, DEDO_X_MAX, y_bat_arriba, y_ceja[0] + 0.01, zi, zt),
+                  caja(rx0 + TAPA_HOLGURA, ex + TAPA_HOLGURA + 0.01, y_bat_arriba, y_ceja[0] + 0.01,
+                       ez + TAPA_HOLGURA, zt)])
+
+# Lengüeta: se corta una "U" en la placa y se adelgaza por dentro para que se doble.
+lw = LENGUETA_MEDIO_ANCHO
+tapa = tapa.cut([caja(s * lw, s * (lw + CORTE_U), ABERTURA_FONDO_Y - 1, LENGUETA_LIBRE_HASTA_Y, zf - 1, zi + 1)
+                 for s in (-1, 1)])
+tapa = tapa.cut(caja(-lw, lw, ABERTURA_FONDO_Y - 1, LENGUETA_LIBRE_HASTA_Y, zf + LENGUETA_GROSOR_CLIC, zi + 1))
+# parte de la lengüeta que baja por detrás de la piel de la pared (corrida hacia adentro)
+z_piel = zf + PIEL
+lz = (z_piel + 0.15, z_piel + 0.15 + LENGUETA_GROSOR_CLIC)
+tapa = tapa.fuse([caja(-lw, lw, PUNTA_Y, ABERTURA_FONDO_Y + 1.0, lz[0], lz[1]),
+                  caja(-lw, lw, ABERTURA_FONDO_Y, ABERTURA_FONDO_Y + 1.0, zf, lz[1])])   # escalón
+# diente: rampa abajo (para entrar) y cara recta arriba (para que no se suba); sale al ras de la tapa
+dw, dy0, dy1 = DIENTE
+perfil = Part.makePolygon([V(-dw, dy0, lz[0] + 0.01), V(-dw, dy0 + RAMPA, zf), V(-dw, dy1, zf),
+                           V(-dw, dy1, lz[0] + 0.01), V(-dw, dy0, lz[0] + 0.01)])
+tapa = tapa.fuse(Part.Face(perfil).extrude(V(2 * dw, 0, 0))).removeSplitter()
+# en la carcasa: ranura detrás de la piel (abierta arriba) y la ventanita en la piel
+cuerpo = cuerpo.cut(caja(-lw - TAPA_HOLGURA, lw + TAPA_HOLGURA, PUNTA_Y - 0.3, ABERTURA_FONDO_Y + 0.01,
+                         z_piel, RANURA_CLIC_FONDO_Z))
+vw, vy0, vy1 = VENTANA
+cuerpo = cuerpo.cut(caja(-vw, vw, vy0, vy1, zf - 0.1, z_piel + 0.01))
 
 # ---------- Revisar y guardar ----------
 cuerpo = cuerpo.removeSplitter()

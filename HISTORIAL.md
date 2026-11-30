@@ -385,7 +385,14 @@ Diseño acordado para cuando se programe la placa:
 - **Ventana:** el hueco para el vidrio dejaba un escalón de 0.3 mm a cada lado en la parte de arriba de la ventana. Ahora el hueco llega hasta la orilla de arriba de la ventana (y = 18): la abertura queda como un rectángulo limpio.
 - **Batería:** a pedido del usuario, el retenedor aparte se cambió por una **pared que es parte de la carcasa**: una "L" de 1.5 mm de grueso y 8 mm de alto (al lado y por delante de la batería) que, con el hueco del piso de 3 mm, sujeta los 11 mm de abajo de la batería. No puede ser más alta porque la batería se mete por atrás, se levanta por encima de la pared (11.2 mm), se recorre a la izquierda y se baja; arriba, por dentro, solo hay espacio hasta y ≈ 29.
 - Comprobado: la batería (maqueta de 10 × 30 × 50) entra por ese camino sin chocar, y ya puesta no se mueve más de 0.3 mm. Falta detenerla por arriba: eso lo hará la tapa nueva (con un "dedo" que presione la orilla de arriba de la batería).
-- Pendiente: el usuario quiere una **tapa sin tornillos** (con clip); se le propusieron opciones para elegir.
+- Tapa sin tornillos: se propusieron 4 opciones (A pestaña de clic tipo control remoto, B clics a los lados, C imanes, D seguro giratorio). El usuario eligió la **A**.
+
+### Tapa trasera con clic — 2026-11-30
+- La tapa ya **no lleva tornillo**. Abajo, al centro, tiene una **lengüeta flexible** (10 mm de ancho, 1.2 mm de grueso, 16 mm libres) con un **diente** en la punta (rampa abajo, cara recta arriba). En la pared de abajo de la carcasa hay una ranura por dentro donde entra la lengüeta y una **ventanita de 6 × 1.6 mm** por fuera donde asoma el diente.
+- **Cerrar:** deslizar la tapa hacia abajo; en los últimos 3 mm la rampa dobla la lengüeta 0.76 mm y el diente hace clic en la ventanita. **Abrir:** empujar el diente hacia adentro por la ventanita (uña o punta de pluma) y subir la tapa.
+- La ceja de arriba ahora tiene un **"dedo"** que baja hasta la orilla de arriba de la batería (del lado de la pared): con la pared de la carcasa, la batería queda sujeta por abajo, por los lados y por arriba.
+- Comprobado por simulación: la tapa baja sin chocar (solo la lengüeta se dobla al pasar la rampa), cerrada no se puede subir sin empujar el diente, empujándolo sí abre, y no se mueve hacia afuera, adentro ni abajo; la batería no se levanta ni se inclina.
+- Ya no se usan `Retenedor_Bateria` ni el tornillo M2 de la tapa. El ensamble `Ensamble_BMO_v3.step` tiene ahora carcasa, soporte de la XIAO y tapa.
 ### Primera impresión de las bases — 2026-10-12
 - Se imprimieron en PLA morado las bases de la XIAO, el sensor, la batería, el buzzer y la OLED (la del proyecto anterior), antes de lo previsto en el cronograma (30 oct).
 - Ajustes acordados en el diseño: pernos del sensor de 2.2 mm (no 2.4), perno del buzzer de 2.7 mm provisional, salida del cable de la batería de 8 mm y hueco de 8 × 4 mm bajo los pines del buzzer.
