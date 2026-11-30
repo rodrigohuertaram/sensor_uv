@@ -380,6 +380,12 @@ Diseño acordado para cuando se programe la placa:
 - **Batería sin juego** (antes tenía 0.78 mm de lado y 3 mm hacia adelante y atrás): el hueco del piso se rehízo a la medida de la batería + 0.15 mm (10.15 × 30.15 mm) y el retenedor se acercó para dejar 10.15 mm. Se agregó al retenedor una pestaña que baja 3 mm por delante de la orilla de arriba de la batería, para que no se incline hacia la pantalla.
 - Comprobado con una maqueta de 10 × 30 × 50 mm: la batería no se mueve más de 0.3 mm en ninguna dirección ni se inclina; la tapa entra sin chocar y no se mueve. Las medidas de la batería están en `BATERIA_GROSOR`, `BATERIA_ANCHO` y `BATERIA_LARGO` del script: si la batería real mide distinto, se cambian ahí y se vuelve a correr.
 - Para meter el retenedor: levantarlo unos 4 mm, pasarlo sobre la batería y bajarlo hasta que entre la lengüeta en el piso.
+
+### Ventana limpia y pared de la batería integrada — 2026-11-30
+- **Ventana:** el hueco para el vidrio dejaba un escalón de 0.3 mm a cada lado en la parte de arriba de la ventana. Ahora el hueco llega hasta la orilla de arriba de la ventana (y = 18): la abertura queda como un rectángulo limpio.
+- **Batería:** a pedido del usuario, el retenedor aparte se cambió por una **pared que es parte de la carcasa**: una "L" de 1.5 mm de grueso y 8 mm de alto (al lado y por delante de la batería) que, con el hueco del piso de 3 mm, sujeta los 11 mm de abajo de la batería. No puede ser más alta porque la batería se mete por atrás, se levanta por encima de la pared (11.2 mm), se recorre a la izquierda y se baja; arriba, por dentro, solo hay espacio hasta y ≈ 29.
+- Comprobado: la batería (maqueta de 10 × 30 × 50) entra por ese camino sin chocar, y ya puesta no se mueve más de 0.3 mm. Falta detenerla por arriba: eso lo hará la tapa nueva (con un "dedo" que presione la orilla de arriba de la batería).
+- Pendiente: el usuario quiere una **tapa sin tornillos** (con clip); se le propusieron opciones para elegir.
 ### Primera impresión de las bases — 2026-10-12
 - Se imprimieron en PLA morado las bases de la XIAO, el sensor, la batería, el buzzer y la OLED (la del proyecto anterior), antes de lo previsto en el cronograma (30 oct).
 - Ajustes acordados en el diseño: pernos del sensor de 2.2 mm (no 2.4), perno del buzzer de 2.7 mm provisional, salida del cable de la batería de 8 mm y hueco de 8 × 4 mm bajo los pines del buzzer.

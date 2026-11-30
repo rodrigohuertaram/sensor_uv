@@ -6,7 +6,6 @@
 # Lee el STEP original (no lo modifica) y guarda junto a él:
 #   Carcasa_BIMO_v3.step / .stl      la carcasa modificada
 #   Soporte_XIAO.step / .stl         soporte de la XIAO (entra a presión en el piso)
-#   Retenedor_Bateria.step / .stl    retenedor de la batería (entra a presión en el piso)
 #   Tapa_Trasera.step / .stl         tapa de atrás (entra deslizándose desde arriba, 1 tornillo M2)
 # Las piezas sueltas se guardan acostadas, listas para imprimir.
 #
@@ -39,6 +38,7 @@ OLED_PERNO_LARGO = 2.0   # atraviesa la placa (1.2) y sobra un poco
 VIDRIO_ANCHO = 24.74
 VIDRIO_DESDE_PINES = (6.05, 22.95)
 VIDRIO_GROSOR = 1.42
+VENTANA_ARRIBA_Y = 18.0  # orilla de arriba de la ventana original (por dentro)
 PARED_FRONTAL_INTERIOR_Z = 13.8
 PERNOS_VIEJOS = [(-11.05, 19.80), (11.05, 19.80), (-11.05, -2.76), (11.05, -2.76)]  # Ø2.75
 PERNO_VIEJO_ALTO = 1.6
@@ -72,14 +72,11 @@ BOLSILLO_FONDO_Y = -32.98
 BOLSILLO_ORIGINAL = ((-22.98, -13.0), (-19.14, 13.86))   # x, z del hueco del piso original (33 mm de largo)
 BOLSILLO_X_DER = PARED_IZQ_X + BATERIA_GROSOR + BATERIA_JUEGO
 BOLSILLO_Z = (-19.14, -19.14 + BATERIA_ANCHO + BATERIA_JUEGO)   # atrás pasa el riel de la tapa
-RETEN_X = (BOLSILLO_X_DER, BOLSILLO_X_DER + 1.5)          # la placa del retenedor toca la batería
-RETEN_Z = (-19.0, 7.0)            # no llega a la pantalla
-RETEN_LENGUETA_X = (RETEN_X[1] - 0.8, RETEN_X[1])
-PESTANAS_Z = [(-19.0, -14.0), (2.0, 7.0)]   # sobre la batería; el cable sale por en medio
-PESTANA_GROSOR = 1.5
-LABIO_ALTO = 3.0                  # cuánto baja la pestaña por delante de la batería
-LABIO_GROSOR = 1.0
-LABIO_X_MAX = -13.2               # la placa de la OLED empieza en x = -13
+# Pared de la batería (parte de la carcasa): rodea la parte de abajo de la batería por el lado
+# y por el frente. Su altura está limitada para poder meter la batería: hay que levantarla por
+# encima de la pared y bajarla; arriba, por dentro, solo hay espacio hasta y ≈ 29.
+CUNA_ALTO = 8.0                   # sobre el piso (más los 3 mm del hueco del piso = 11 mm sujetos)
+CUNA_GROSOR = 1.5
 
 # Tapa trasera: entra deslizándose desde arriba por la abertura de la pared de atrás.
 ABERTURA_X = 15.0                 # la abertura va de x = -15 a +15
@@ -143,7 +140,8 @@ for (x, y) in PERNOS_VIEJOS:
 cx, cy = OLED_CENTRO
 h = OLED_SEPARACION / 2
 v_y0 = cy + OLED_PCB_LADO / 2 - VIDRIO_DESDE_PINES[1] - HOLGURA   # pines arriba: el vidrio queda abajo
-v_y1 = cy + OLED_PCB_LADO / 2 - VIDRIO_DESDE_PINES[0] + HOLGURA
+# hasta la orilla de arriba de la ventana, para que la abertura quede como un rectángulo limpio
+v_y1 = max(cy + OLED_PCB_LADO / 2 - VIDRIO_DESDE_PINES[0] + HOLGURA, VENTANA_ARRIBA_Y)
 v_x = VIDRIO_ANCHO / 2 + HOLGURA
 cuerpo = cuerpo.cut(caja(cx - v_x, cx + v_x, v_y0, v_y1, zp - 0.01, zp + VIDRIO_GROSOR + 0.1))
 for sx in (-1, 1):
@@ -192,28 +190,21 @@ soporte = soporte.fuse(caja(lx[0], lx[1], y0 - LENGUETA_ALTO, y0 + 0.01, lz[0], 
 cuerpo = cuerpo.cut(caja(lx[0] - PRESION, lx[1] + PRESION, y0 - LENGUETA_ALTO - 0.05, y0 + 0.05,
                          lz[0] - PRESION, lz[1] + PRESION))
 
-# ---------- 4. Batería: hueco a la medida (sin juego) y retenedor (pieza aparte) ----------
+# ---------- 4. Batería: hueco a la medida y pared (parte de la carcasa) ----------
 # Rellenar el hueco original del piso y volver a cortarlo a la medida de la batería.
 (bx0, bx1), (bz0, bz1) = BOLSILLO_ORIGINAL
 cuerpo = cuerpo.fuse(caja(bx0 - 0.02, bx1 + 0.02, BOLSILLO_FONDO_Y - 0.02, PISO_INTERIOR_Y, bz0 - 0.02, bz1 + 0.02))
 cuerpo = cuerpo.cut(caja(PARED_IZQ_X, BOLSILLO_X_DER, BOLSILLO_FONDO_Y, PISO_INTERIOR_Y + 0.05,
                          BOLSILLO_Z[0], BOLSILLO_Z[1]))
-y_tapa = BOLSILLO_FONDO_Y + BATERIA_LARGO + 0.3
-reten = caja(RETEN_X[0], RETEN_X[1], PISO_INTERIOR_Y, y_tapa + PESTANA_GROSOR, RETEN_Z[0], RETEN_Z[1])
-for (za, zb) in PESTANAS_Z:
-    reten = reten.fuse(caja(PARED_IZQ_X + 0.3, RETEN_X[1], y_tapa, y_tapa + PESTANA_GROSOR, za, zb))
-# Pestaña que baja por delante de la orilla de arriba de la batería, para que no se incline hacia
-# la pantalla. Solo del lado de la pared (x < -13.2), lejos de la placa de la OLED.
-z_frente = BOLSILLO_Z[1]
-reten = reten.fuse([caja(PARED_IZQ_X + 0.3, LABIO_X_MAX, y_tapa - LABIO_ALTO, y_tapa + PESTANA_GROSOR,
-                         z_frente, z_frente + LABIO_GROSOR),
-                    caja(PARED_IZQ_X + 0.3, LABIO_X_MAX, y_tapa, y_tapa + PESTANA_GROSOR,
-                         PESTANAS_Z[1][1] - 0.01, z_frente + 0.01)])
-reten = reten.fuse(caja(RETEN_LENGUETA_X[0], RETEN_LENGUETA_X[1], PISO_INTERIOR_Y - LENGUETA_ALTO,
-                        PISO_INTERIOR_Y + 0.01, RETEN_Z[0] + 0.5, RETEN_Z[1] - 0.5)).removeSplitter()
-cuerpo = cuerpo.cut(caja(RETEN_LENGUETA_X[0] - PRESION, RETEN_LENGUETA_X[1] + PRESION,
-                         PISO_INTERIOR_Y - LENGUETA_ALTO - 0.05, PISO_INTERIOR_Y + 0.05,
-                         RETEN_Z[0] + 0.5 - PRESION, RETEN_Z[1] - 0.5 + PRESION))
+# Pared en "L": a lo largo del lado de la batería y por delante de ella (atrás la detiene la tapa).
+cuna_y = (PISO_INTERIOR_Y - 0.5, PISO_INTERIOR_Y + CUNA_ALTO)
+cuerpo = cuerpo.fuse([
+    caja(BOLSILLO_X_DER, BOLSILLO_X_DER + CUNA_GROSOR, cuna_y[0], cuna_y[1], BOLSILLO_Z[0], BOLSILLO_Z[1] + CUNA_GROSOR),
+    caja(PARED_IZQ_X - 0.02, BOLSILLO_X_DER + CUNA_GROSOR, cuna_y[0], cuna_y[1], BOLSILLO_Z[1], BOLSILLO_Z[1] + CUNA_GROSOR),
+])
+# (la pared no debe tapar el hueco del piso)
+cuerpo = cuerpo.cut(caja(PARED_IZQ_X, BOLSILLO_X_DER, BOLSILLO_FONDO_Y, PISO_INTERIOR_Y + CUNA_ALTO + 1,
+                         BOLSILLO_Z[0], BOLSILLO_Z[1]))
 
 # ---------- 5. Tapa trasera (pieza aparte) ----------
 # Placa que llena la abertura, ceja en "T" arriba (engancha en la ranura del techo y no deja
@@ -239,10 +230,10 @@ cuerpo = cuerpo.cut(Part.makeCylinder(TORNILLO_GUIA_D / 2, TORNILLO_LARGO + 0.5,
 
 # ---------- Revisar y guardar ----------
 cuerpo = cuerpo.removeSplitter()
-for nombre, pieza in [("carcasa", cuerpo), ("soporte", soporte), ("retenedor", reten), ("tapa", tapa)]:
+for nombre, pieza in [("carcasa", cuerpo), ("soporte", soporte), ("tapa", tapa)]:
     if not pieza.isValid() or len(pieza.Solids) != 1:
         raise RuntimeError(f"La pieza '{nombre}' no quedó como una sola pieza válida.")
-for nombre, pieza in [("soporte", soporte), ("retenedor", reten), ("tapa", tapa)]:
+for nombre, pieza in [("soporte", soporte), ("tapa", tapa)]:
     comun = pieza.common(cuerpo)
     if comun.Volume > 0.05:
         b = comun.BoundBox
@@ -251,9 +242,7 @@ for nombre, pieza in [("soporte", soporte), ("retenedor", reten), ("tapa", tapa)
 
 guardar(Part.makeCompound([cuerpo] + piezas_sueltas), "Carcasa_BIMO_v3")
 guardar(soporte, "Soporte_XIAO_colocado")           # en su lugar dentro de la carcasa (para revisar)
-guardar(reten, "Retenedor_Bateria_colocado")
 guardar(acostar(soporte, -90), "Soporte_XIAO")        # placa hacia abajo, para imprimir
-guardar(acostar(reten, 90), "Retenedor_Bateria")
 guardar(tapa, "Tapa_Trasera_colocada")
 guardar(acostar(tapa, 0), "Tapa_Trasera")            # cara de afuera hacia abajo, ceja hacia arriba
 print("Listo en", CARPETA, flush=True)
