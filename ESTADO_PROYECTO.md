@@ -2,7 +2,7 @@
 
 > **Nombre (2026-10-29):** la app y el dispositivo se llaman **Solaris Shield** (antes "Sensor UV"). Se cambió lo que ve la persona: título de la app, página web y manifiesto (app instalable), aviso médico, tarjeta "Tu dispositivo", nombre por Bluetooth y pantalla de bienvenida de la placa, y nombre de las versiones nativas (Android, iPhone, Windows, Linux). **No cambian** (para no romper nada): la dirección de la página (`rodrigohuertaram.github.io/sensor_uv/`), el repositorio `sensor_uv`, el nombre interno del paquete, el prefijo `sensorUv.` de los datos guardados en el navegador (los perfiles se conservan) ni los UUID del Bluetooth.
 
-Última actualización: 2026-10-07
+Última actualización: 2026-11-30
 
 Documento para retomar el proyecto sin perder contexto. El registro detallado de cambios está en `HISTORIAL.md`; lo que necesita la futura app nativa de Android está en `PENDIENTES_ANDROID.md`.
 
@@ -237,13 +237,13 @@ Se agregó la sección **"6. Mejoras a futuro"** al `HISTORIAL.md` (iPhone, carg
 - **"Barra"** removible que sujeta la XIAO por arriba.
 - **Imprimir la base de la XIAO con los pernos** (anotado 2026-10-26, relleno del 40 % como las demás).
 - **Imprimir la prueba de pernos** (anotado 2026-10-23): el corte de la carcasa con solo la parte de la pantalla, para comprobar los pernos de la OLED (2.2 mm, relleno del 40 %; falta ajustar su separación) antes de reimprimir la carcasa completa (ver `carcasa/MEDIDAS_BASES.md`).
-- Comprar **cable 26–28 AWG, termofit y cable USB-C de datos** (DT-61 solo menciona PTFE y M2).
+- ~~Comprar cable 26–28 AWG~~ → **ya se tiene (2026-11-30)**. Falta confirmar termofit y cable USB-C de datos.
 - **Volver a soldar el cable de 3V3 del sensor** (anotado 2026-10-21 a pedido del usuario).
 - **Soldar el botón** (D1 y GND) y probarlo con `prueba_componentes_xiao`.
 - **Botón y pantalla (2026-10-28):** botón soldado y funcionando (también con la app); la pantalla ya se ve completa (el programa reintenta lo que no llega). **Falta volver a soldar el buzzer** (D3) y, en el armado final, cables cortos de GND/VCC a la pantalla y un capacitor de 10–100 µF.
-- **XIAO recibida y Bluetooth probado (2026-10-19):** la app se conecta y todo se sincroniza en los dos sentidos. **2026-10-21:** con cables largos soldados ya funcionan en la XIAO la pantalla (0x3C), el sensor (0x53, falta la prueba al sol) y el buzzer. **El buzzer funciona alimentado a 3V3** (no hace falta el pin 5V/VUSB).
+- **XIAO recibida y Bluetooth probado (2026-10-19):** la app se conecta y todo se sincroniza en los dos sentidos. **2026-10-21:** con cables largos soldados ya funcionan en la XIAO la pantalla (0x3C), el sensor (0x53; **probado al sol el 2026-11-30: funciona bien**) y el buzzer. **El buzzer funciona alimentado a 3V3** (no hace falta el pin 5V/VUSB).
 - **Probar todos los componentes con la ESP32-C6 (WROOM-1) prestada el 2026-10-15**: seguir `GUIA_PRUEBA_COMPONENTES.md` (entorno `prueba_componentes_esp32c6`).
-- Instalar **nRF Connect** (Nordic Semiconductor) en el celular.
+- ~~Instalar nRF Connect~~ → **instalado (2026-11-30)**; la conexión Bluetooth funciona.
 
 **Lista general:**
 1. ~~Confirmar la arquitectura "placa = cerebro"~~ → **confirmada 2026-10-07**. El usuario pidió **NO empezar el código de la placa hasta que la tenga** (llega 10–25 oct).

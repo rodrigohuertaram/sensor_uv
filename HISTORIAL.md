@@ -696,3 +696,8 @@ Ideas para después del prototipo final (XIAO ESP32C3, sensor LTR390, pantalla O
 ### Jira al día con lo que ya se hizo — 2026-10-20
 - **Finalizadas** (fechas sin cambiar): DT-82 y DT-95 (herramientas instaladas y programa cargado en la XIAO), DT-60 (piezas reales medidas el 14 de octubre), DT-73 (prototipo 1 de la carcasa impreso), DT-102 y DT-104 (canales Bluetooth probados con la XIAO), DT-105, DT-106 y DT-107 (conectar desde la app, perfil y órdenes en los dos sentidos).
 - **En curso:** DT-1 y DT-5 (probar componentes), DT-55 con DT-70, DT-71 y DT-72 (diseño de la carcasa: faltan batería y buzzer), DT-56 y DT-75 (correcciones del prototipo 1) y DT-108 (falta probar en computadora y en Bluefy).
+
+### Avances del dispositivo — 2026-11-30
+- El **sensor UV se probó al sol** y funcionó bien.
+- Ya se tiene el **cable delgado** para el armado.
+- **nRF Connect** instalado en el celular: la conexión Bluetooth funciona.
