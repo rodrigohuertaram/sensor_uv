@@ -154,7 +154,10 @@ final List<_Pregunta> _preguntas = [
 // ---------- Pantalla ----------
 
 class PantallaTestPiel extends StatefulWidget {
-  const PantallaTestPiel({super.key});
+  const PantallaTestPiel({super.key, this.pedirNombre = false});
+
+  // Desde la bienvenida: antes de la pregunta 1 se pide el nombre ("pregunta 0")
+  final bool pedirNombre;
 
   @override
   State<PantallaTestPiel> createState() => _PantallaTestPielState();
@@ -163,15 +166,45 @@ class PantallaTestPiel extends StatefulWidget {
 class _PantallaTestPielState extends State<PantallaTestPiel> {
   // Indice de la opcion elegida en cada pregunta (null = sin contestar)
   final List<int?> _respuestas = List.filled(_preguntas.length, null);
-  // Una pregunta por pantalla (2026-10-30): la que se esta viendo
-  int _actual = 0;
+  // Una pregunta por pantalla (2026-10-30): la que se esta viendo (-1 = tu nombre)
+  late int _actual = widget.pedirNombre ? -1 : 0;
+  late final TextEditingController _nombre = TextEditingController(
+    text: modelo.perfilActivo.nombre == 'Mi perfil'
+        ? ''
+        : modelo.perfilActivo.nombre,
+  );
+  String? _errorNombre;
+
+  int get _primera => widget.pedirNombre ? -1 : 0;
+
+  @override
+  void dispose() {
+    _nombre.dispose();
+    super.dispose();
+  }
+
+  // Pregunta 0: guarda el nombre en el perfil activo y pasa a la pregunta 1
+  void _guardarNombre() {
+    final error = modelo.validarNombre(
+      _nombre.text,
+      idIgnorado: modelo.idActivo,
+    );
+    if (error != null) {
+      setState(() => _errorNombre = error);
+      return;
+    }
+    modelo.renombrarPerfil(_nombre.text);
+    setState(() => _errorNombre = null);
+    _irA(0);
+  }
+
   bool _haciaAdelante =
       true; // para que la animacion vaya hacia el lado correcto
 
   bool get _esUltima => _actual == _preguntas.length - 1;
 
   void _irA(int pregunta) {
-    if (pregunta < 0 || pregunta >= _preguntas.length) return;
+    if (pregunta < _primera || pregunta >= _preguntas.length) return;
     setState(() {
       _haciaAdelante = pregunta > _actual;
       _actual = pregunta;
@@ -310,7 +343,9 @@ class _PantallaTestPielState extends State<PantallaTestPiel> {
                     },
                     child: KeyedSubtree(
                       key: ValueKey(_actual),
-                      child: _paginaPregunta(_actual, tema),
+                      child: _actual < 0
+                          ? _paginaNombre(tema)
+                          : _paginaPregunta(_actual, tema),
                     ),
                   ),
                 ),
@@ -334,7 +369,9 @@ class _PantallaTestPielState extends State<PantallaTestPiel> {
           Row(
             children: [
               Text(
-                'Pregunta ${_actual + 1} de $total',
+                _actual < 0
+                    ? 'Pregunta 0 · Tu nombre'
+                    : 'Pregunta ${_actual + 1} de $total',
                 style: tema.textTheme.titleSmall,
               ),
               const Spacer(),
@@ -346,7 +383,7 @@ class _PantallaTestPielState extends State<PantallaTestPiel> {
           ),
           const SizedBox(height: 8),
           TweenAnimationBuilder<double>(
-            tween: Tween(end: (_actual + 1) / total),
+            tween: Tween(end: (_actual + 1) / total), // pregunta 0: barra vacia
             duration: const Duration(milliseconds: 350),
             curve: Curves.easeOut,
             builder: (context, valor, _) => ClipRRect(
@@ -361,6 +398,38 @@ class _PantallaTestPielState extends State<PantallaTestPiel> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _paginaNombre(ThemeData tema) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+      children: [
+        Text('¿Cómo te llamas?', style: tema.textTheme.headlineSmall),
+        const SizedBox(height: 6),
+        Text(
+          'Tu nombre se guarda como el nombre de tu perfil, solo en este '
+          'dispositivo. Después vienen las 6 preguntas de tu tipo de piel.',
+          style: tema.textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 20),
+        TextField(
+          controller: _nombre,
+          autofocus: true,
+          maxLength: ModeloUV.largoMaximoNombre,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+            labelText: 'Tu nombre',
+            border: const OutlineInputBorder(),
+            errorText: _errorNombre,
+          ),
+          onChanged: (_) {
+            if (_errorNombre != null) setState(() => _errorNombre = null);
+          },
+          onSubmitted: (_) => _guardarNombre(),
+        ),
+      ],
     );
   }
 
@@ -465,12 +534,27 @@ class _PantallaTestPielState extends State<PantallaTestPiel> {
 
   // "Anterior" y "Siguiente" (o "Ver mi resultado" en la ultima)
   Widget _botones() {
+    if (_actual < 0) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        child: Row(
+          children: [
+            const Spacer(),
+            FilledButton.icon(
+              onPressed: _guardarNombre,
+              icon: const Icon(Icons.arrow_forward),
+              label: const Text('Siguiente'),
+            ),
+          ],
+        ),
+      );
+    }
     final contestada = _respuestas[_actual] != null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       child: Row(
         children: [
-          if (_actual > 0)
+          if (_actual > _primera)
             OutlinedButton.icon(
               onPressed: () => _irA(_actual - 1),
               icon: const Icon(Icons.arrow_back),

@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'aviso_medico.dart';
+import 'bienvenida.dart';
 import 'instalador.dart';
 import 'modelo.dart';
 import 'pantalla_inicio.dart';
@@ -52,10 +53,13 @@ class _PrincipalState extends State<Principal> {
     super.initState();
     modelo.iniciar(); // empieza el reloj: una lectura por segundo
     _ciclo = AppLifecycleListener(onResume: modelo.alVolverALaApp);
-    // El aviso medico se muestra cada vez que se abre la app
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      mostrarAvisoMedico(context, obligatorio: true);
+    // El aviso medico se muestra cada vez que se abre la app; la primera vez,
+    // despues sale la bienvenida (llenar tu informacion ahora o despues)
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       modelo.restaurarPreferencias();
+      await mostrarAvisoMedico(context, obligatorio: true);
+      if (!mounted) return;
+      await mostrarBienvenidaSiHaceFalta(context);
     });
   }
 

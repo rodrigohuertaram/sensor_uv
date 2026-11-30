@@ -207,6 +207,11 @@ Está ordenado **por secciones**; dentro de cada sección, los cambios van **del
 - Las opciones son más grandes y fáciles de tocar en celular. En la última pregunta están el aviso de privacidad y el botón **"Ver mi resultado"**; el cálculo y el resultado no cambiaron.
 - Nueva prueba automática de la pantalla (`test/test_piel_pantalla_test.dart`): **27 pruebas, todas pasan**. Revisado en el navegador en computadora y celular.
 
+### Pantalla de bienvenida y test de piel con tu nombre — 2026-10-30
+- La primera vez que se abre la app, después del aviso médico, una pantalla de bienvenida pregunta si quieres llenar tu información del tipo de piel ahora o después. Solo sale una vez; el test sigue en "Mi perfil" (`lib/bienvenida.dart`, con su prueba `test/bienvenida_test.dart`).
+- El test de tipo de piel pregunta primero tu nombre (pregunta 0) y lo usa para el perfil (`lib/test_piel.dart`).
+- Hecho el 2026-10-30; el usuario confirmó que funciona y se subió el 2026-11-30 (29 pruebas, todas pasan).
+
 ---
 
 ## 4. Publicación y documentación
