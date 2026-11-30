@@ -48,7 +48,7 @@ Documento para retomar el proyecto sin perder contexto. El registro detallado de
 ### A medias
 - **Dispositivo físico:** componentes de AliExpress pedidos el 2026-10-06 (llegan 10–25 oct); pedido de UNIT Electronics hecho el 2026-10-10 (buzzers, interruptores y batería). **No hay programa (firmware) todavía.**
 - **Conexión Bluetooth app ↔ dispositivo:** diseñada y confirmada ("placa = cerebro", ver sección 4) pero sin programar; se espera a tener la placa.
-- **App nativa de Android:** no iniciada; lo que necesita está en `PENDIENTES_ANDROID.md`.
+- **App nativa de Android (2026-11-30):** primera versión hecha (igual que la web, con guardado, ubicación, pantalla encendida y Bluetooth nativos); se compila en GitHub Actions y se descarga en Releases (etiqueta `android`). Falta probarla en un celular y con la placa; ver `PENDIENTES_ANDROID.md`.
 - **Jira:** 6 epics (DT-126 "Entregables y documentación" aún sin tareas); 5 con cronograma completo hasta el 27 de noviembre (ver pendiente 8).
 
 ### Falla / limitaciones conocidas

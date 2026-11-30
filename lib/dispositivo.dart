@@ -1,8 +1,8 @@
 // Conexión por Bluetooth con el dispositivo Solaris Shield.
 // En web usa Web Bluetooth (Chrome en Android y computadora; Bluefy en iPhone).
-// En la app nativa de Android se hará con un paquete nativo (ver PENDIENTES_ANDROID.md).
+// En la app de Android usa el paquete flutter_blue_plus (dispositivo_nativo.dart).
 
-export 'dispositivo_stub.dart'
+export 'dispositivo_nativo.dart'
     if (dart.library.js_interop) 'dispositivo_web.dart';
 
 class ErrorBluetooth implements Exception {

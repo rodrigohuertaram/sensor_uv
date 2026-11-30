@@ -1,4 +1,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Clima de tu zona (Open-Meteo) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Ubicacion aproximada para el clima de tu zona (se redondea a ~1 km y no se guarda) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Bluetooth con el dispositivo: Android 12 o mas nuevo -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Bluetooth en Android 11 o mas viejo (ahi buscar dispositivos pide ubicacion) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- Mantener la pantalla encendida (opcion de la app) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application
         android:label="Solaris Shield"
         android:name="${applicationName}"

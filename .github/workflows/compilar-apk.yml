@@ -1,0 +1,85 @@
+# Compila la app de Android (APK) cada vez que se suben cambios de la app a la rama main,
+# y la deja para descargar en la pagina de "Releases" del repositorio, con la etiqueta "android":
+# https://github.com/<usuario>/<repositorio>/releases/tag/android
+#
+# Firma: si existen los "secrets" LLAVE_BASE64, LLAVE_CLAVE y LLAVE_ALIAS (Settings -> Secrets and
+# variables -> Actions), se firma siempre con la misma llave y cada APK nuevo se instala encima del
+# anterior. Sin ellos se firma con una llave de prueba (para actualizar hay que desinstalar antes).
+
+name: Compilar app de Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'android/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/compilar-apk.yml'
+  workflow_dispatch: # permite compilar a mano desde la pestana Actions
+
+permissions:
+  contents: write # para publicar el APK en Releases
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.6
+          cache: true
+
+      - run: flutter pub get
+
+      - run: flutter test
+
+      - name: Preparar la llave de firma (si existe)
+        env:
+          LLAVE_BASE64: ${{ secrets.LLAVE_BASE64 }}
+        run: |
+          if [ -n "$LLAVE_BASE64" ]; then
+            echo "$LLAVE_BASE64" | base64 --decode > "$RUNNER_TEMP/solaris.jks"
+            echo "LLAVE_ARCHIVO=$RUNNER_TEMP/solaris.jks" >> "$GITHUB_ENV"
+            echo "Se firma con la llave de Solaris Shield"
+          else
+            echo "Sin llave: se firma con la llave de prueba"
+          fi
+
+      - name: Compilar el APK
+        env:
+          LLAVE_CLAVE: ${{ secrets.LLAVE_CLAVE }}
+          LLAVE_ALIAS: ${{ secrets.LLAVE_ALIAS }}
+        # El numero de compilacion sube solo, para que Android acepte cada version como mas nueva
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+
+      - run: cp build/app/outputs/flutter-apk/app-release.apk SolarisShield.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SolarisShield-apk
+          path: SolarisShield.apk
+
+      - name: Publicar en Releases (etiqueta "android")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android --yes --cleanup-tag || true
+          gh release create android SolarisShield.apk \
+            --target "$GITHUB_SHA" \
+            --title "Solaris Shield para Android" \
+            --notes "APK de la app de Android (compilación ${{ github.run_number }}, $(date -u +%Y-%m-%d)). Para instalarlo: descarga SolarisShield.apk en el celular, ábrelo y permite instalar apps de esta fuente cuando Android lo pida."

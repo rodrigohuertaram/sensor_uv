@@ -2,6 +2,7 @@
 // Con el dispositivo conectado, el indice UV y la cuenta los lleva la placa
 // ("la placa es el cerebro") y la app muestra lo que ella manda.
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'dispositivo.dart';
@@ -70,16 +71,21 @@ class TarjetaDispositivo extends StatelessWidget {
           ],
         ];
       case EstadoConexion.conectando:
-        return const [
+        return [
           Row(
             children: [
-              SizedBox.square(
+              const SizedBox.square(
                 dimension: 20,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
-                child: Text('Conectando… elige "Solaris Shield" en la lista.'),
+                // En el navegador sale una lista para elegir; en Android se busca solo
+                child: Text(
+                  kIsWeb
+                      ? 'Conectando… elige "Solaris Shield" en la lista.'
+                      : 'Buscando tu Solaris Shield cerca…',
+                ),
               ),
             ],
           ),

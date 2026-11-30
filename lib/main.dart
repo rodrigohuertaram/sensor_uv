@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'almacen.dart';
 import 'aviso_medico.dart';
 import 'bienvenida.dart';
 import 'instalador.dart';
@@ -15,7 +16,9 @@ import 'tema.dart';
 const double anchoTablet = 700;
 const double anchoEscritorio = 1100;
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await prepararAlmacen(); // en Android, carga los datos guardados en el telefono
   modelo.cargarPerfiles(); // perfiles guardados en el dispositivo
   runApp(const SensorUvApp());
 }

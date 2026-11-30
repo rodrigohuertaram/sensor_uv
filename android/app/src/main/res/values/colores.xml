@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Azul marino del logo (igual que en la app web) -->
+    <color name="azul_marino">#FF122746</color>
+</resources>

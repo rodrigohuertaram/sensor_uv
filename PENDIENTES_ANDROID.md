@@ -1,53 +1,61 @@
-# Pendientes para la app nativa de Android — Sensor UV
+# Pendientes para la app nativa de Android — Solaris Shield
 
 La app instalada desde Chrome ("Agregar a inicio") es la misma que la página web y recibe
-todos los cambios automáticamente. Esta lista es para la **app nativa de Android** (APK),
-que funcionará en segundo plano: aquí se anota todo lo que en la versión web funciona
-gracias al navegador y que en la app nativa hay que hacer de otra forma.
+todos los cambios automáticamente. Esta lista es para la **app nativa de Android** (APK):
+aquí se anota todo lo que en la versión web funciona gracias al navegador y que en la app
+nativa hay que hacer de otra forma.
+
+**Estado (2026-11-30):** primera versión del APK hecha, **igual que la app web**. Se compila sola
+en GitHub Actions (`.github/workflows/compilar-apk.yml`) y se descarga en la página de Releases del
+repositorio (etiqueta `android`). **Falta probarla en un celular** (marcado abajo con "falta probar").
+Lo que sigue sin hacer es lo que la web tampoco hace: funcionar con la app cerrada o la pantalla apagada.
 
 Lo más reciente va arriba. Cada punto indica la fecha en que se anotó.
 
 ---
 
+## Firma del APK *(anotado 2026-11-30)*
+- [ ] Crear la llave de Solaris Shield y guardarla en los "secrets" de GitHub (`LLAVE_BASE64`, `LLAVE_CLAVE`, `LLAVE_ALIAS`). Sin ella, el APK se firma con una llave de prueba distinta cada vez y **para actualizar hay que desinstalar la versión anterior** (se pierden los perfiles). Con la llave, cada APK nuevo se instala encima. `android/app/build.gradle.kts` ya la usa si existe.
+
 ## Forma de distribución *(anotado 2026-10-07)*
-- [ ] **Decidido: APK gratis, sin Play Store** (la Play Store cuesta 25 USD y requiere revisión; queda como mejora a futuro). Se hará cuando se programe el dispositivo.
-- [ ] Explicar al usuario cómo instalarlo (Android pide permitir "instalar apps desconocidas") y que las actualizaciones se instalan descargando el APK nuevo.
+- [x] **APK gratis, sin Play Store** (la Play Store cuesta 25 USD y requiere revisión; queda como mejora a futuro). Hecho 2026-11-30.
+- [x] Explicar cómo instalarlo: la página de descarga dice que se abre el archivo en el celular y se permite instalar apps de esa fuente (2026-11-30).
 
 ## Funcionar en segundo plano *(anotado 2026-10-05)*
 En la web, Chrome congela la app en segundo plano o con la pantalla apagada. Como solución
 parcial, la versión web: recuerda "UV de tu zona", actualiza el clima al volver si pasaron
 15 minutos, cuenta el tiempo real que pasó y ofrece "Mantener la pantalla encendida".
-En la app nativa hay que hacerlo de verdad:
+La primera versión del APK hace lo mismo que la web. Falta hacerlo de verdad:
 - [ ] Actualizar la ubicación y el clima cada 15 minutos aunque la app esté en segundo plano o la pantalla apagada (servicio en primer plano con notificación fija, como hacen las apps de ejercicio).
-- [ ] Equivalente de "Mantener la pantalla encendida" (por ejemplo, el paquete `wakelock_plus`), aunque con el servicio en primer plano ya no haría falta.
-- [ ] Guardar las preferencias ("UV de tu zona", pantalla encendida) en el teléfono.
+- [x] "Mantener la pantalla encendida" con el paquete `wakelock_plus` (`lib/pantalla_nativo.dart`, 2026-11-30; falta probar).
+- [x] Guardar las preferencias ("UV de tu zona", pantalla encendida) en el teléfono (2026-11-30, con el guardado de datos; falta probar).
 
 ## Ubicación y clima *(anotado 2026-10-05)*
-- [ ] Obtener la ubicación con un paquete nativo (por ejemplo `geolocator`); hoy `lib/ubicacion_stub.dart` solo muestra un aviso.
-- [ ] Pedir el permiso de ubicación aproximada (`ACCESS_COARSE_LOCATION`) con una explicación clara.
-- [ ] Agregar el permiso de internet (`INTERNET`) en `android/app/src/main/AndroidManifest.xml` para consultar Open-Meteo.
+- [x] Ubicación con el paquete `geolocator` (`lib/ubicacion_nativo.dart`, 2026-11-30; falta probar).
+- [x] Permiso de ubicación aproximada (`ACCESS_COARSE_LOCATION`); si se niega, la app dice cómo activarlo (2026-11-30).
+- [x] Permiso de internet (`INTERNET`) para consultar Open-Meteo (2026-11-30).
 - [ ] Actualizar la ubicación y el clima también con la app en segundo plano (en la web se pausa cuando la pantalla se apaga).
-- [ ] Recordar si el usuario activó "Usar el índice UV de tu zona" al volver a abrir la app.
+- [x] Recordar si el usuario activó "Usar el índice UV de tu zona" al volver a abrir la app (2026-11-30, con el guardado de datos).
 
 ## Guardado de datos *(anotado 2026-10-05)*
-- [ ] Guardar los perfiles en el teléfono (por ejemplo con `shared_preferences`); hoy `lib/almacen_stub.dart` solo los recuerda mientras la app está abierta.
+- [x] Perfiles y preferencias guardados en el teléfono con `shared_preferences` (`lib/almacen_nativo.dart`, 2026-11-30; se cargan al abrir la app; falta probar).
 
 ## Avisos en segundo plano *(anotado 2026-10-04)*
-- [ ] Seguir contando la exposición al sol con la pantalla apagada (servicio en primer plano).
+- [ ] Seguir contando la exposición al sol con la pantalla apagada (servicio en primer plano). Con el dispositivo conectado no hace tanta falta: la placa cuenta y avisa sola.
 - [ ] Notificaciones de "Hora de reaplicar" aunque la app esté cerrada.
 
 ## Conexión con el dispositivo *(anotado 2026-10-04)*
-- [ ] Bluetooth de bajo consumo con un paquete nativo (por ejemplo `flutter_blue_plus`) y sus permisos (`BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`). En web ya funciona con Web Bluetooth (2026-10-13): hacer una versión nativa de `lib/dispositivo_stub.dart` con las mismas funciones (`conectarDispositivo`, `enviarConfiguracion`, `enviarOrden`, `desconectarDispositivo`) y el mismo formato (`lib/protocolo.dart`).
-- [ ] Mantener la conexión con la pantalla apagada y reconectar sola.
-- [ ] Sincronizar el botón "Ya me reapliqué" en ambos sentidos (dispositivo ↔ app).
-- [ ] Botones "Silenciar" y "Dormir dispositivo" que envían la orden por Bluetooth *(anotado 2026-10-07)*.
-- [ ] Al cambiar de perfil, enviar los datos del nuevo perfil a la placa (reinicia la cuenta) *(anotado 2026-10-07)*.
+- [x] Bluetooth de bajo consumo con `flutter_blue_plus` (`lib/dispositivo_nativo.dart`, 2026-11-30): mismas funciones y mismo formato (`lib/protocolo.dart`) que la web. En lugar de la lista del navegador, busca y se conecta al Solaris Shield más cercano. Permisos `BLUETOOTH_SCAN` y `BLUETOOTH_CONNECT` (y ubicación en Android 11 o más viejo). Falta probar con la placa.
+- [x] Reconectar sola si se pierde la conexión (cada 5 s durante 1 minuto, como la web). [ ] Mantener la conexión con la pantalla apagada (necesita el servicio en primer plano).
+- [x] Botón "Ya me reapliqué" en ambos sentidos, "Silenciar", "Dormir dispositivo" y envío del perfil al cambiarlo: es el mismo código de la app (`lib/modelo.dart`) que en la web (2026-11-30; falta probar).
 
 ## Apariencia e instalación *(anotado 2026-10-05)*
-- [ ] Icono de la app con el nuevo logo (hoy el APK usaría el icono genérico de Flutter).
+- [x] Icono de la app con el logo (icono normal y adaptable de Android 8+) y pantalla de carga azul marino con el logo, como la web (2026-11-30).
 - [x] Nombre visible "Solaris Shield" en el teléfono (`android:label` cambiado el 2026-10-29).
-- [ ] Compilar el APK en GitHub Actions y publicarlo para descargar (así no hace falta activar el Modo de programador de Windows).
+- [x] Compilar el APK en GitHub Actions y publicarlo para descargar (2026-11-30).
+- [x] Identificador de la app: `io.github.rodrigohuertaram.solarisshield` (antes `com.example.sensor_uv`; no cambiarlo, Android la vería como otra app).
 
 ## Ya funciona igual en la app nativa (no requiere trabajo)
 - Diseño adaptable, colores y logo dentro de la app.
-- Aviso médico, test de tipo de piel, ayuda del FPS y selector de lugar y cielo.
+- Aviso médico, pantalla de bienvenida, test de tipo de piel, ayuda del FPS y selector de lugar y cielo.
+- El botón "Instalar app" no sale en el APK (ya está instalada).

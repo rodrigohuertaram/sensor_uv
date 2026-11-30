@@ -212,6 +212,18 @@ Está ordenado **por secciones**; dentro de cada sección, los cambios van **del
 - El test de tipo de piel pregunta primero tu nombre (pregunta 0) y lo usa para el perfil (`lib/test_piel.dart`).
 - Hecho el 2026-10-30; el usuario confirmó que funciona y se subió el 2026-11-30 (29 pruebas, todas pasan).
 
+### App de Android (APK), primera versión — 2026-11-30
+- A pedido del usuario, la app de Android es **la misma app que la web** (mismo código de Flutter), con versiones nativas de lo que en la web hace el navegador:
+  - **Guardar perfiles y preferencias** en el teléfono con `shared_preferences` (`lib/almacen_nativo.dart`; se cargan al abrir la app en `main.dart`).
+  - **Ubicación** para el clima de tu zona con `geolocator` (`lib/ubicacion_nativo.dart`), con permiso de ubicación aproximada.
+  - **Mantener la pantalla encendida** con `wakelock_plus` (`lib/pantalla_nativo.dart`).
+  - **Bluetooth con el dispositivo** con `flutter_blue_plus` (`lib/dispositivo_nativo.dart`): mismos canales, mismo formato y misma reconexión (cada 5 s durante 1 minuto) que la web. En lugar de la lista del navegador, busca y se conecta al Solaris Shield más cercano ("Buscando tu Solaris Shield cerca…").
+  - Permisos de Android (internet, ubicación aproximada, Bluetooth), icono con el logo (normal y adaptable), pantalla de carga azul marino con el logo e identificador `io.github.rodrigohuertaram.solarisshield`.
+- Se quitaron del proyecto las carpetas `windows`, `linux` y `macos` (no se usaban): así los paquetes nativos se instalan sin activar el "Modo de programador" de Windows. Se pueden volver a crear con `flutter create --platforms=windows,linux,macos .`.
+- El APK se **compila solo en GitHub Actions** (`.github/workflows/compilar-apk.yml`) con cada cambio de la app y queda para descargar en la página de **Releases** del repositorio (etiqueta `android`). En la computadora no se compiló porque a Android Studio le falta el NDK.
+- Firma: `android/app/build.gradle.kts` usa la llave de Solaris Shield si existe (archivo `android/key.properties` o "secrets" de GitHub); por ahora no hay llave y se firma con una de prueba, así que **para actualizar hay que desinstalar antes**.
+- La app web sigue igual (compila y abre sin errores; 29 pruebas pasan). **Falta probar el APK en un celular** y con la placa. Lo pendiente está en `PENDIENTES_ANDROID.md` (funcionar con la app cerrada o la pantalla apagada y notificaciones).
+
 ---
 
 ## 4. Publicación y documentación

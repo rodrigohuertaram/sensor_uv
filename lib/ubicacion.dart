@@ -1,7 +1,7 @@
 // Obtiene la ubicacion aproximada del dispositivo (siempre pidiendo permiso).
-// En web usa el navegador; en Android/iOS todavia no esta disponible.
+// En web usa el navegador; en Android, el paquete geolocator.
 
-export 'ubicacion_stub.dart' if (dart.library.js_interop) 'ubicacion_web.dart';
+export 'ubicacion_nativo.dart' if (dart.library.js_interop) 'ubicacion_web.dart';
 
 // Errores posibles al pedir la ubicacion
 class ErrorUbicacion implements Exception {
