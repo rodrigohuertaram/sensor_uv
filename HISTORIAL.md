@@ -221,6 +221,8 @@ Está ordenado **por secciones**; dentro de cada sección, los cambios van **del
   - Permisos de Android (internet, ubicación aproximada, Bluetooth), icono con el logo (normal y adaptable), pantalla de carga azul marino con el logo e identificador `io.github.rodrigohuertaram.solarisshield`.
 - Se quitaron del proyecto las carpetas `windows`, `linux` y `macos` (no se usaban): así los paquetes nativos se instalan sin activar el "Modo de programador" de Windows. Se pueden volver a crear con `flutter create --platforms=windows,linux,macos .`.
 - El APK se **compila solo en GitHub Actions** (`.github/workflows/compilar-apk.yml`) con cada cambio de la app y queda para descargar en la página de **Releases** del repositorio (etiqueta `android`). En la computadora no se compiló porque a Android Studio le falta el NDK.
+  - Primera compilación exitosa el 2026-11-30 (APK de 55 MB): https://github.com/rodrigohuertaram/sensor_uv/releases/download/android/SolarisShield.apk
+  - Hubo que compilar todos los paquetes con Android 36 (`android/build.gradle.kts`): `flutter_blue_plus` 1.34 traía fijada la 33 y sus dependencias piden 34 o más nueva. Si la compilación falla, el motivo sale como aviso en la página de GitHub Actions (se ve sin iniciar sesión).
 - Firma: `android/app/build.gradle.kts` usa la llave de Solaris Shield si existe (archivo `android/key.properties` o "secrets" de GitHub); por ahora no hay llave y se firma con una de prueba, así que **para actualizar hay que desinstalar antes**.
 - La app web sigue igual (compila y abre sin errores; 29 pruebas pasan). **Falta probar el APK en un celular** y con la placa. Lo pendiente está en `PENDIENTES_ANDROID.md` (funcionar con la app cerrada o la pantalla apagada y notificaciones).
 

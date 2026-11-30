@@ -7,7 +7,7 @@ nativa hay que hacer de otra forma.
 
 **Estado (2026-11-30):** primera versión del APK hecha, **igual que la app web**. Se compila sola
 en GitHub Actions (`.github/workflows/compilar-apk.yml`) y se descarga en la página de Releases del
-repositorio (etiqueta `android`). **Falta probarla en un celular** (marcado abajo con "falta probar").
+repositorio (etiqueta `android`): https://github.com/rodrigohuertaram/sensor_uv/releases/download/android/SolarisShield.apk . **Falta probarla en un celular** (marcado abajo con "falta probar").
 Lo que sigue sin hacer es lo que la web tampoco hace: funcionar con la app cerrada o la pantalla apagada.
 
 Lo más reciente va arriba. Cada punto indica la fecha en que se anotó.
