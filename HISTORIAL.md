@@ -417,6 +417,7 @@ Diseño acordado para cuando se programe la placa:
 - La ceja de arriba ahora tiene un **"dedo"** que baja hasta la orilla de arriba de la batería (del lado de la pared): con la pared de la carcasa, la batería queda sujeta por abajo, por los lados y por arriba.
 - Comprobado por simulación: la tapa baja sin chocar (solo la lengüeta se dobla al pasar la rampa), cerrada no se puede subir sin empujar el diente, empujándolo sí abre, y no se mueve hacia afuera, adentro ni abajo; la batería no se levanta ni se inclina.
 - Ya no se usan `Retenedor_Bateria` ni el tornillo M2 de la tapa. El ensamble `Ensamble_BMO_v3.step` tiene ahora carcasa, soporte de la XIAO y tapa.
+- **"T" simétrica (a pedido del usuario):** la ranura del techo de la carcasa se hizo simétrica (x = ±22, sin el escalón del lado izquierdo; se recortó también el borde de 0.65 mm que seguía hacia abajo, solo donde pasa la ceja) y la ceja de la tapa quedó igual de los dos lados (±21.8, 3.95 mm de grueso). El "dedo" sobre la batería ahora es una pieza delgada aparte de la T (4 × 2 mm). Se volvieron a comprobar el clic, la ranura tapada y la batería: todo bien.
 ### Primera impresión de las bases — 2026-10-12
 - Se imprimieron en PLA morado las bases de la XIAO, el sensor, la batería, el buzzer y la OLED (la del proyecto anterior), antes de lo previsto en el cronograma (30 oct).
 - Ajustes acordados en el diseño: pernos del sensor de 2.2 mm (no 2.4), perno del buzzer de 2.7 mm provisional, salida del cable de la batería de 8 mm y hueco de 8 × 4 mm bajo los pines del buzzer.

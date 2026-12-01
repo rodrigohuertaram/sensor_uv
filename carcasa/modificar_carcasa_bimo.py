@@ -83,14 +83,17 @@ ABERTURA_X = 15.0                 # la abertura va de x = -15 a +15
 ABERTURA_FONDO_Y = -28.0          # donde se apoya la tapa
 TECHO_Y = 35.0
 PARED_ATRAS_Z = (-23.85, -19.8)   # grosor de la pared de atrás (la tapa queda al ras por fuera)
-# Arriba, por dentro, la ranura del techo se ensancha: de x = -22 a +23, y del lado izquierdo
-# (x de -22 a -20) es menos profunda (empieza en z = -18.99).
-RANURA_T_X = (-22.0, 23.0)
-RANURA_T_ESCALON = (-20.0, -18.99)
+# Arriba, por dentro, la ranura del techo se ensancha. En el original iba de x = -22 a +23 con un
+# escalón del lado izquierdo; se hace simétrica (±22, sin escalón) para que la "T" de la tapa sea
+# igual de los dos lados.
+RANURA_T_MEDIO_ANCHO = 22.0
+RANURA_T_ORIGINAL_DER = 23.0
+RANURA_T_ESCALON_ORIGINAL = (-22.0, -20.0, -18.99)   # x0, x1, z hasta donde había material
+TECHO_INTERIOR_Y = 32.0
 RANURA_T_Z_FIN = -15.85
 TAPA_HOLGURA = 0.2
 CEJA_T_ALTO = 11.0                # ceja en "T" de y = 24 a 35 (queda arriba de la batería)
-DEDO_X_MAX = -13.3                # "dedo" que baja de la ceja y detiene la batería por arriba
+DEDO = ((-19.8, -15.8), 2.0)      # "dedo" delgado sobre la batería: x de..a, grosor (desde la cara interior)
 # Clic (como la tapa de pilas de un control remoto): lengüeta flexible abajo, al centro, con un
 # diente que sale por una ventanita de la pared de abajo. Para abrir: empujar el diente y subir la tapa.
 LENGUETA_MEDIO_ANCHO = 5.0
@@ -221,17 +224,21 @@ cuerpo = cuerpo.cut(caja(PARED_IZQ_X, BOLSILLO_X_DER, BOLSILLO_FONDO_Y, PISO_INT
 zf, zi = PARED_ATRAS_Z
 ax = ABERTURA_X - TAPA_HOLGURA
 tapa = caja(-ax, ax, ABERTURA_FONDO_Y, TECHO_Y, zf, zi)
-# ceja con la misma forma que la ranura del techo (para que la tape completa)
-(rx0, rx1), (ex, ez) = RANURA_T_X, RANURA_T_ESCALON
-zt = RANURA_T_Z_FIN - TAPA_HOLGURA
 y_ceja = (TECHO_Y - CEJA_T_ALTO, TECHO_Y)
-tapa = tapa.fuse([caja(ex + TAPA_HOLGURA, rx1 - TAPA_HOLGURA, y_ceja[0], y_ceja[1], zi, zt),
-                  caja(rx0 + TAPA_HOLGURA, ex + TAPA_HOLGURA + 0.01, y_ceja[0], y_ceja[1], ez + TAPA_HOLGURA, zt)])
-# dedo sobre la batería (del lado de la pared; la forma sigue el escalón de la ranura)
+# En la carcasa: ranura del techo simétrica. Del lado izquierdo se quita el escalón (y el borde de
+# 0.65 mm que sigue hacia abajo, solo en la zona por donde pasa la ceja); del derecho se rellena 1 mm.
+e0, e1, ez = RANURA_T_ESCALON_ORIGINAL
+cuerpo = cuerpo.cut(caja(-RANURA_T_MEDIO_ANCHO, e1, y_ceja[0] - TAPA_HOLGURA, TECHO_Y + 1, zi, ez + 0.01))
+cuerpo = cuerpo.fuse(caja(RANURA_T_MEDIO_ANCHO, RANURA_T_ORIGINAL_DER + 0.05, TECHO_INTERIOR_Y - 0.01, TECHO_Y,
+                          zi - 0.01, RANURA_T_Z_FIN + 0.01))
+# ceja simétrica, igual de gruesa de los dos lados
+rt = RANURA_T_MEDIO_ANCHO - TAPA_HOLGURA
+zt = RANURA_T_Z_FIN - TAPA_HOLGURA
+tapa = tapa.fuse(caja(-rt, rt, y_ceja[0], y_ceja[1], zi, zt))
+# dedo delgado que baja de la ceja hasta la orilla de arriba de la batería
 y_bat_arriba = BOLSILLO_FONDO_Y + BATERIA_LARGO + BATERIA_JUEGO
-tapa = tapa.fuse([caja(ex + TAPA_HOLGURA, DEDO_X_MAX, y_bat_arriba, y_ceja[0] + 0.01, zi, zt),
-                  caja(rx0 + TAPA_HOLGURA, ex + TAPA_HOLGURA + 0.01, y_bat_arriba, y_ceja[0] + 0.01,
-                       ez + TAPA_HOLGURA, zt)])
+(dx0, dx1), dg = DEDO
+tapa = tapa.fuse(caja(dx0, dx1, y_bat_arriba, y_ceja[0] + 0.01, zi, zi + dg))
 
 # Lengüeta: se corta una "U" en la placa y se adelgaza por dentro para que se doble.
 lw = LENGUETA_MEDIO_ANCHO
