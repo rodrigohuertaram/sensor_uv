@@ -52,6 +52,7 @@ OLED_PCB_GROSOR = 1.2
 # mitad de la placa (lejos de los pines de arriba) y la detiene para que no se vaya hacia atrás.
 LADO_GROSOR_IZQ = 2.3    # del lado de la batería no cabe más (queda a 0.2 mm de ella)
 LADO_GROSOR_DER = 3.0
+LADO_ARRIBA = 0.0        # las paredes de los lados suben hasta el centro de la placa (la mitad de abajo)
 BASE_FONDO = 4.8         # qué tan atrás llegan la repisa y las paredes (desde la pared de enfrente)
 BARRA_ALTO = 4.0         # alto de la barra-seguro (en y)
 BARRA_ABAJO_Y = 2.0      # donde se apoya la barra (fondo de las ranuras)
@@ -207,6 +208,7 @@ mx = OLED_PCB_X / 2 + MARCO_HOLGURA
 my = OLED_PCB_Y / 2 + MARCO_HOLGURA
 y_base = cy - my                                       # donde se apoya la orilla de abajo de la placa
 y_arriba = cy + my                                     # orilla de arriba de la placa (sin "techo")
+y_paredes = cy + LADO_ARRIBA                           # las paredes de los lados llegan hasta la mitad de la placa
 z_atras = zp - BASE_FONDO
 pcb_atras = zp - OLED_PCB_GROSOR
 gruesos = {-1: LADO_GROSOR_IZQ, 1: LADO_GROSOR_DER}
@@ -214,8 +216,8 @@ piezas_base = [caja(cx - mx - gruesos[-1], cx + mx + gruesos[1], y_base - MARCO_
                     z_atras, zp + 0.15)]           # repisa abajo
 for sx in (-1, 1):
     xa = cx + sx * mx
-    piezas_base.append(caja(xa, xa + sx * gruesos[sx], y_base - MARCO_PARED, y_arriba,
-                            z_atras, zp + 0.15))   # pared gruesa del lado
+    piezas_base.append(caja(xa, xa + sx * gruesos[sx], y_base - MARCO_PARED, y_paredes,
+                            z_atras, zp + 0.15))   # pared gruesa del lado (solo la mitad de abajo)
 cuerpo = cuerpo.fuse(piezas_base)
 # Muesca en los dos topes de arriba (los que sostienen la base del sensor), solo por donde pasa la
 # placa, para poder meter la pantalla desde arriba por el hueco del sensor.
@@ -225,7 +227,7 @@ cuerpo = cuerpo.cut(caja(cx - mx - 0.15, cx + mx + 0.15, TOPES_SENSOR_Y[0] - 0.5
 z_barra = (pcb_atras - BARRA_HOLGURA / 2 - BARRA_GROSOR, pcb_atras - BARRA_HOLGURA / 2)
 for sx in (-1, 1):
     xa = cx + sx * mx
-    cuerpo = cuerpo.cut(caja(xa - sx * 0.01, xa + sx * (BARRA_EN_RANURA + BARRA_HOLGURA), BARRA_ABAJO_Y, y_arriba + 1,
+    cuerpo = cuerpo.cut(caja(xa - sx * 0.01, xa + sx * (BARRA_EN_RANURA + BARRA_HOLGURA), BARRA_ABAJO_Y, y_paredes + 1,
                              z_barra[0] - BARRA_HOLGURA, z_barra[1] + BARRA_HOLGURA / 2))
 # Barra-seguro (pieza aparte): de ranura a ranura; solo toca la placa en sus orillas
 bx = mx + BARRA_EN_RANURA

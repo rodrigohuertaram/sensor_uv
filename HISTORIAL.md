@@ -557,6 +557,9 @@ Diseño acordado para cuando se programe la placa:
 - La pantalla no podía bajar desde arriba porque los dos topes bajo el techo (los que sostienen la base del sensor, de y = 29 a 32) se metían 1.3 mm en su camino. Se les hizo una **muesca de 1.5 mm** solo al frente, por donde pasa la placa; el resto de los topes sigue sosteniendo la base del sensor.
 - Ahora la pantalla entra **deslizándola desde arriba por el hueco del sensor**, entre las paredes gruesas (comprobado también con los pines y cables soldados). Después se baja la barra-seguro por sus ranuras desde adentro (por la abertura de atrás).
 
+### Paredes de la pantalla solo en la mitad de abajo — 2026-12-01
+- A pedido del usuario, las paredes gruesas de los lados de la pantalla ahora llegan solo hasta la mitad de la placa (y = 8.5, donde va la barra-seguro); la mitad de arriba queda libre para meter la pantalla sin chocar con el techo. Comprobado: la pantalla entra desde arriba y desde atrás, no se recorre, y la barra sigue funcionando.
+
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
 - Ya se tiene el **cable delgado** para el armado.
