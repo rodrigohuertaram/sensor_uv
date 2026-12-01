@@ -15,8 +15,8 @@ Lo más reciente va arriba. Cada punto indica la fecha en que se anotó.
 ---
 
 ## Firma del APK *(anotado 2026-11-30)*
-- [x] Llave de Solaris Shield creada el 2026-11-30 (a nombre de "Solaris Shield, MX", válida 27 años, alias `solaris`). Está en `C:\Innovacion_Frugalirma\` (fuera del proyecto y de GitHub), con copia de respaldo en el Drive del usuario. En la computadora la usa `android/key.properties` (no se sube a GitHub).
-- [ ] Pegar en GitHub los 3 "secrets" (`LLAVE_ALIAS`, `LLAVE_CLAVE`, `LLAVE_BASE64`) siguiendo `C:\Innovacion_Frugalirma\PARA_GITHUB.txt`. Mientras no estén, el APK de GitHub se sigue firmando con la llave de prueba.
+- [x] Llave de Solaris Shield creada el 2026-11-30 (a nombre de "Solaris Shield, MX", válida 27 años, alias `solaris`). Está en `C:/Innovacion_Frugal/firma/` (fuera del proyecto y de GitHub), con copia de respaldo en el Drive del usuario. En la computadora la usa `android/key.properties` (no se sube a GitHub).
+- [ ] Pegar en GitHub los 3 "secrets" (`LLAVE_ALIAS`, `LLAVE_CLAVE`, `LLAVE_BASE64`) siguiendo `C:/Innovacion_Frugal/firma/PARA_GITHUB.txt`. Mientras no estén, el APK de GitHub se sigue firmando con la llave de prueba.
 - [ ] Al instalar el primer APK firmado con la llave, desinstalar antes el de prueba (una sola vez).
 
 ## Forma de distribución *(anotado 2026-10-07)*

@@ -228,7 +228,7 @@ Está ordenado **por secciones**; dentro de cada sección, los cambios van **del
 
 ### Llave de firma del APK — 2026-11-30
 - Se creó la llave para firmar el APK, a nombre del proyecto ("Solaris Shield", país MX, sin organización ni lugar), válida 27 años. Con ella, cada APK nuevo se instala encima del anterior sin perder los perfiles; también serviría para subir la app a la Play Store algún día.
-- Se guarda **fuera del proyecto** (`C:\Innovacion_Frugalirma\`, con copia en el Drive del usuario). La contraseña se generó al azar y no se escribió en el chat ni en GitHub.
+- Se guarda **fuera del proyecto** (`C:/Innovacion_Frugal/firma/`, con copia en el Drive del usuario). La contraseña se generó al azar y no se escribió en el chat ni en GitHub.
 - Falta que el usuario pegue los 3 "secrets" en GitHub (instrucciones en `PARA_GITHUB.txt` de esa carpeta); después, el primer APK firmado se instala desinstalando antes el de prueba.
 
 ---
