@@ -553,6 +553,10 @@ Diseño acordado para cuando se programe la placa:
 - Para que la pantalla no se vaya hacia atrás: una **barra-seguro** aparte (`Seguro_Pantalla`, 29.4 × 4 × 3 mm) que baja por dos ranuras de las paredes hasta la mitad de la placa (y = 2 a 6), lejos de los pines de arriba. Solo toca las orillas de la placa (2.5 mm de cada lado); en medio tiene un hueco de 1.8 mm para los componentes de atrás.
 - Armado: meter la pantalla desde atrás en su marco y bajar la barra por las ranuras hasta que tope. Comprobado: la pantalla y la barra entran sin chocar, con la barra la pantalla no se va hacia atrás, y no chocan con la batería, la tapa ni el soporte de la XIAO.
 
+### Pantalla entra desde arriba por el hueco del sensor — 2026-12-01
+- La pantalla no podía bajar desde arriba porque los dos topes bajo el techo (los que sostienen la base del sensor, de y = 29 a 32) se metían 1.3 mm en su camino. Se les hizo una **muesca de 1.5 mm** solo al frente, por donde pasa la placa; el resto de los topes sigue sosteniendo la base del sensor.
+- Ahora la pantalla entra **deslizándola desde arriba por el hueco del sensor**, entre las paredes gruesas (comprobado también con los pines y cables soldados). Después se baja la barra-seguro por sus ranuras desde adentro (por la abertura de atrás).
+
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
 - Ya se tiene el **cable delgado** para el armado.

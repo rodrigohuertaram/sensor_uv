@@ -60,6 +60,7 @@ BARRA_EN_RANURA = 1.2    # cuánto entra la barra en cada ranura
 BARRA_HOLGURA = 0.1
 BARRA_APOYO = 2.5        # la barra solo toca la placa en sus orillas (2.5 mm de cada lado)
 BARRA_HUECO = 1.8        # hueco en medio de la barra para los componentes de atrás de la placa
+TOPES_SENSOR_Y = (29.0, 32.0)    # topes bajo el techo que sostienen la base del sensor
 VIDRIO_ANCHO = 24.74
 VIDRIO_DESDE_PINES = (6.05, 22.95)
 VIDRIO_GROSOR = 1.42
@@ -216,6 +217,10 @@ for sx in (-1, 1):
     piezas_base.append(caja(xa, xa + sx * gruesos[sx], y_base - MARCO_PARED, y_arriba,
                             z_atras, zp + 0.15))   # pared gruesa del lado
 cuerpo = cuerpo.fuse(piezas_base)
+# Muesca en los dos topes de arriba (los que sostienen la base del sensor), solo por donde pasa la
+# placa, para poder meter la pantalla desde arriba por el hueco del sensor.
+cuerpo = cuerpo.cut(caja(cx - mx - 0.15, cx + mx + 0.15, TOPES_SENSOR_Y[0] - 0.5, TOPES_SENSOR_Y[1] + 0.01,
+                         pcb_atras - 0.3, zp + 0.02))
 # Ranuras para la barra-seguro (abiertas arriba, detrás de la placa)
 z_barra = (pcb_atras - BARRA_HOLGURA / 2 - BARRA_GROSOR, pcb_atras - BARRA_HOLGURA / 2)
 for sx in (-1, 1):
