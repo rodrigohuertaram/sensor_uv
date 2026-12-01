@@ -530,6 +530,12 @@ Diseño acordado para cuando se programe la placa:
 ### Pendiente: revisar la pantalla — 2026-11-03
 - Se anotó como pendiente revisar **por qué está fallando la pantalla OLED** del dispositivo.
 
+### BMO más ancho, pantalla en marco y borde de atrás corregido — 2026-11-30
+- **BMO 3 mm más ancho de cada lado** (de 50 a 56 mm de cuerpo; 103.5 mm con brazos). El modelo se estiró cortándolo en planos que no pasan por ningún adorno: del lado de la batería por dentro (x = −22.5; el hueco de la batería crece 3 mm y queda a 2.6 mm de la placa de la pantalla) y del lado derecho dentro de la pared (x = +23.5, antes de las letras "BMO" y la rejilla, que no se deforman; esa pared queda 3 mm más gruesa). Los brazos se recorren con los lados y los dos botones alargados de la cara se recorren 1.5 mm.
+- **Pantalla sin pernos:** los pernos no entraban; ahora la placa (26.7 × 26.6 mm, medida del usuario) entra a presión en un **marco de 4 escuadras** (0.15 mm de holgura, 2 mm de alto) y se apoya en la pared, con el vidrio en su hueco. El centro de arriba (pines) y el de abajo (cinta flexible) quedan libres.
+- **Borde de atrás:** del borde de 0.65 mm por dentro de la pared de atrás quedaba una tirita con escalón junto a la ranura del techo; ahora se quita completo arriba de la batería (abajo se queda porque detiene la batería por detrás).
+- Comprobado: la batería entra (por atrás, subiéndola y bajándola en su pared) y no tiene juego; la placa y el vidrio entran en el marco y no se corren; la tapa con clic sigue funcionando y tapa la ranura.
+
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
 - Ya se tiene el **cable delgado** para el armado.

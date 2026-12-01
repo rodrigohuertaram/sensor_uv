@@ -28,18 +28,27 @@ PRESION = 0.05           # por lado, para las lengüetas que entran a presión e
 PISO_EXTERIOR_Y = -35.0
 PISO_INTERIOR_Y = -29.95
 
+# Alargar BMO hacia los lados (lo mismo de cada lado). Se corta el modelo en planos que no pasan por
+# ningún adorno: del lado izquierdo por dentro (el hueco de la batería crece), del derecho dentro de
+# la pared (antes de las letras "BMO" y la rejilla; esa pared queda más gruesa).
+ANCHO_EXTRA = 3.0        # por lado
+PLANO_IZQ_X = -22.5
+PLANO_DER_X = 23.5
+
 # Pantalla OLED (tipo 26 x 26: agujeros de 2.0 a 22 x 22; vidrio de 24.74 x 16.90 x 1.42 que va
 # de 6.05 a 22.95 mm desde la orilla de los pines). Los pines quedan arriba (lado del sensor).
 OLED_CENTRO = (0.0, 8.52)
-OLED_SEPARACION = 22.0
-OLED_PCB_LADO = 26.0
-OLED_PERNO_D = 1.8
-OLED_PERNO_LARGO = 2.0   # atraviesa la placa (1.2) y sobra un poco
+OLED_PCB_X, OLED_PCB_Y = 26.7, 26.6   # medida de la placa que midió el usuario
+# Marco en las 4 esquinas (sin pernos): la placa entra a presión y se apoya en la pared.
+MARCO_HOLGURA = 0.15
+MARCO_PARED = 1.2
+MARCO_ALTO = 2.0         # desde la pared (la placa mide 1.2)
+MARCO_ESQUINA = 5.0      # largo de cada lado de la escuadra
 VIDRIO_ANCHO = 24.74
 VIDRIO_DESDE_PINES = (6.05, 22.95)
 VIDRIO_GROSOR = 1.42
 VENTANA_ARRIBA_Y = 18.0  # orilla de arriba de la ventana original (por dentro)
-PARED_FRONTAL_INTERIOR_Z = 13.8
+PARED_FRONTAL_INTERIOR_Z = 13.84   # cara interior de la pared de la pantalla (medida en el modelo)
 PERNOS_VIEJOS = [(-11.05, 19.80), (11.05, 19.80), (-11.05, -2.76), (11.05, -2.76)]  # Ø2.75
 PERNO_VIEJO_ALTO = 1.6
 
@@ -67,9 +76,9 @@ BATERIA_GROSOR = 10.0
 BATERIA_ANCHO = 30.0
 BATERIA_LARGO = 50.0              # algunas 103050 miden hasta 52–55
 BATERIA_JUEGO = 0.15              # espacio libre por dirección
-PARED_IZQ_X = -22.98
+PARED_IZQ_X = -22.98 - ANCHO_EXTRA
 BOLSILLO_FONDO_Y = -32.98
-BOLSILLO_ORIGINAL = ((-22.98, -13.0), (-19.14, 13.86))   # x, z del hueco del piso original (33 mm de largo)
+BOLSILLO_ORIGINAL = ((-22.98 - ANCHO_EXTRA, -13.0), (-19.14, 13.86))   # x, z del hueco del piso (ya estirado)
 BOLSILLO_X_DER = PARED_IZQ_X + BATERIA_GROSOR + BATERIA_JUEGO
 BOLSILLO_Z = (-19.14, -19.14 + BATERIA_ANCHO + BATERIA_JUEGO)   # atrás pasa el riel de la tapa
 # Pared de la batería (parte de la carcasa): rodea la parte de abajo de la batería por el lado
@@ -93,7 +102,9 @@ TECHO_INTERIOR_Y = 32.0
 RANURA_T_Z_FIN = -15.85
 TAPA_HOLGURA = 0.2
 CEJA_T_ALTO = 11.0                # ceja en "T" de y = 24 a 35 (queda arriba de la batería)
-DEDO = ((-19.8, -15.8), 2.0)      # "dedo" delgado sobre la batería: x de..a, grosor (desde la cara interior)
+DEDO = ((-19.8, -16.4), 2.0)      # "dedo" delgado sobre la batería: x de..a, grosor (desde la cara interior)
+BORDE_ATRAS_X_DER = -20.0         # borde de 0.65 mm por dentro de la pared de atrás (detiene la batería)
+BORDE_ATRAS_Z = -19.14
 # Clic (como la tapa de pilas de un control remoto): lengüeta flexible abajo, al centro, con un
 # diente que sale por una ventanita de la pared de abajo. Para abrir: empujar el diente y subir la tapa.
 LENGUETA_MEDIO_ANCHO = 5.0
@@ -143,22 +154,48 @@ forma.read(ORIGINAL)
 solidos = sorted(forma.Solids, key=lambda s: s.Volume, reverse=True)
 cuerpo, piezas_sueltas = solidos[0], solidos[1:]   # el cuerpo y las 2 piezas pequeñas de la cara
 
-# ---------- 1. Pantalla: pernos directo en la pared y hueco para el vidrio ----------
-# La placa se apoya directo en la pared; el vidrio entra en un hueco por dentro de la ventana.
+
+def estirar(solido, x_plano, lado, delta):
+    """Corta en x = x_plano, recorre la parte de ese lado (lado = -1 izquierda, +1 derecha) y
+    rellena el hueco con el corte del modelo en ese plano, extruido."""
+    grande = 500
+    mitad = caja(x_plano, x_plano + lado * grande, -grande, grande, -grande, grande)
+    parte = solido.common(mitad)
+    resto = solido.cut(mitad)
+    seccion = Part.makeFace(solido.slice(V(1, 0, 0), x_plano), "Part::FaceMakerBullseye")
+    relleno = seccion.extrude(V(lado * delta, 0, 0))
+    parte.translate(V(lado * delta, 0, 0))
+    return resto.fuse([relleno, parte]).removeSplitter()
+
+
+cuerpo = estirar(cuerpo, PLANO_IZQ_X, -1, ANCHO_EXTRA)
+cuerpo = estirar(cuerpo, PLANO_DER_X, +1, ANCHO_EXTRA)
+for p in piezas_sueltas:   # los dos botones alargados de la cara: se recorren a la mitad
+    p.translate(V(-ANCHO_EXTRA / 2, 0, 0))
+
+# ---------- 1. Pantalla: marco en las esquinas (sin pernos) y hueco para el vidrio ----------
+# La placa se apoya directo en la pared dentro del marco; el vidrio entra en un hueco de la ventana.
 zp = PARED_FRONTAL_INTERIOR_Z
 for (x, y) in PERNOS_VIEJOS:
     cuerpo = cuerpo.cut(cilindro_z(x, y, 3.4, zp - PERNO_VIEJO_ALTO - 0.3, zp))
 cx, cy = OLED_CENTRO
-h = OLED_SEPARACION / 2
-v_y0 = cy + OLED_PCB_LADO / 2 - VIDRIO_DESDE_PINES[1] - HOLGURA   # pines arriba: el vidrio queda abajo
+v_y0 = cy + OLED_PCB_Y / 2 - VIDRIO_DESDE_PINES[1] - HOLGURA   # pines arriba: el vidrio queda abajo
 # hasta la orilla de arriba de la ventana, para que la abertura quede como un rectángulo limpio
-v_y1 = max(cy + OLED_PCB_LADO / 2 - VIDRIO_DESDE_PINES[0] + HOLGURA, VENTANA_ARRIBA_Y)
+v_y1 = max(cy + OLED_PCB_Y / 2 - VIDRIO_DESDE_PINES[0] + HOLGURA, VENTANA_ARRIBA_Y)
 v_x = VIDRIO_ANCHO / 2 + HOLGURA
 cuerpo = cuerpo.cut(caja(cx - v_x, cx + v_x, v_y0, v_y1, zp - 0.01, zp + VIDRIO_GROSOR + 0.1))
+mx = OLED_PCB_X / 2 + MARCO_HOLGURA
+my = OLED_PCB_Y / 2 + MARCO_HOLGURA
+esquinas = []
 for sx in (-1, 1):
     for sy in (-1, 1):
-        x, y = cx + sx * h, cy + sy * h
-        cuerpo = cuerpo.fuse(cilindro_z(x, y, OLED_PERNO_D, zp - OLED_PERNO_LARGO, zp + 0.3))
+        ex_, ey_ = cx + sx * mx, cy + sy * my          # esquina interior del marco
+        # escuadra: un lado a lo largo de x y otro a lo largo de y, por fuera de la placa
+        esquinas.append(caja(ex_ - sx * MARCO_ESQUINA, ex_ + sx * MARCO_PARED, ey_, ey_ + sy * MARCO_PARED,
+                             zp - MARCO_ALTO, zp + 0.15))
+        esquinas.append(caja(ex_, ex_ + sx * MARCO_PARED, ey_ - sy * MARCO_ESQUINA, ey_ + sy * MARCO_PARED,
+                             zp - MARCO_ALTO, zp + 0.15))
+cuerpo = cuerpo.fuse(esquinas)
 
 # ---------- 2. USB-C vertical en el piso, entre las patas ----------
 y_pared = PISO_INTERIOR_Y - PARED_QUE_QUEDA
@@ -231,12 +268,16 @@ e0, e1, ez = RANURA_T_ESCALON_ORIGINAL
 cuerpo = cuerpo.cut(caja(-RANURA_T_MEDIO_ANCHO, e1, y_ceja[0] - TAPA_HOLGURA, TECHO_Y + 1, zi, ez + 0.01))
 cuerpo = cuerpo.fuse(caja(RANURA_T_MEDIO_ANCHO, RANURA_T_ORIGINAL_DER + 0.05, TECHO_INTERIOR_Y - 0.01, TECHO_Y,
                           zi - 0.01, RANURA_T_Z_FIN + 0.01))
+# El borde de 0.65 mm por dentro de la pared de atrás solo hace falta detrás de la batería: arriba
+# de ella se quita completo (así no queda una tirita con escalón junto a la ranura).
+y_bat_arriba = BOLSILLO_FONDO_Y + BATERIA_LARGO + BATERIA_JUEGO
+cuerpo = cuerpo.cut(caja(PARED_IZQ_X - 0.05, BORDE_ATRAS_X_DER + 0.05, y_bat_arriba + 1.0, TECHO_INTERIOR_Y + 0.01,
+                         zi - 0.01, BORDE_ATRAS_Z + 0.02))
 # ceja simétrica, igual de gruesa de los dos lados
 rt = RANURA_T_MEDIO_ANCHO - TAPA_HOLGURA
 zt = RANURA_T_Z_FIN - TAPA_HOLGURA
 tapa = tapa.fuse(caja(-rt, rt, y_ceja[0], y_ceja[1], zi, zt))
 # dedo delgado que baja de la ceja hasta la orilla de arriba de la batería
-y_bat_arriba = BOLSILLO_FONDO_Y + BATERIA_LARGO + BATERIA_JUEGO
 (dx0, dx1), dg = DEDO
 tapa = tapa.fuse(caja(dx0, dx1, y_bat_arriba, y_ceja[0] + 0.01, zi, zi + dg))
 
