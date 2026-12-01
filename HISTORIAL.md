@@ -540,6 +540,11 @@ Diseño acordado para cuando se programe la placa:
 - A pedido del usuario se quitó el "dedo" de la tapa que detenía la batería por arriba. Ahora la batería solo la sujeta la pared de abajo (11 mm): puede subir hasta 7 mm (hasta la ceja de la tapa) pero sigue metida 4 mm en su pared. Si se mueve, poner cinta espumosa encima o cinta doble cara abajo. El clic de la tapa sigue funcionando igual.
 - Los STL ahora se guardan en formato binario (la carcasa pasó de 24 MB a 1.1 MB) y los dos botones de la cara quedan unidos al cuerpo, para que la malla salga cerrada y sin errores.
 
+### Base de la pantalla con clics — 2026-11-30
+- A pedido del usuario, la pantalla tiene ahora **base abajo y sujeción atrás hasta la mitad** (para no chocar con los pines soldados de arriba), manteniendo el marco: arriba siguen las 2 escuadras; abajo hay una **repisa** a todo lo ancho donde se apoya la placa y **2 pestañas de clic** a los lados que suben hasta la mitad (y = 6) con un **gancho con rampa** que se cierra detrás de la placa. Las pestañas no tocan la pared para poder doblarse.
+- Para meter la pantalla: empujarla desde atrás hacia su lugar; las pestañas se abren 0.65 mm y hacen clic detrás de la placa. Para sacarla: abrir las pestañas hacia afuera con la uña.
+- Comprobado por simulación: la placa entra sin chocar con nada fijo, se apoya en la repisa, no se sale hacia atrás ni se recorre, y detrás de la mitad de arriba no hay nada (pines libres).
+
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
 - Ya se tiene el **cable delgado** para el armado.

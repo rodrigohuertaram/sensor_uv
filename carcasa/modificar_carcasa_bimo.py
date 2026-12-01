@@ -45,6 +45,16 @@ MARCO_HOLGURA = 0.15
 MARCO_PARED = 1.2
 MARCO_ALTO = 2.0         # desde la pared (la placa mide 1.2)
 MARCO_ESQUINA = 5.0      # largo de cada lado de la escuadra
+OLED_PCB_GROSOR = 1.2
+# Abajo: repisa + 2 pestañas de clic a los lados que suben hasta la mitad de la placa (lejos de los
+# pines de arriba) y se enganchan detrás de ella.
+CLIP_FONDO = 2.6         # qué tan atrás llega la repisa (desde la pared)
+CLIP_GROSOR = 1.0        # grosor de la pestaña (se dobla hacia afuera al meter la placa)
+CLIP_ARRIBA_Y = 6.0      # hasta dónde sube la pestaña (la placa va de y ≈ -4.8 a 21.8)
+CLIP_SOBRE_PLACA = 0.3   # la pestaña no llega a la pared: termina 0.3 mm por delante de la cara de atrás de la placa
+CLIP_CEJA = 0.6          # cuánto se mete el gancho detrás de la placa
+CLIP_GANCHO_ALTO = 0.6   # grosor del gancho
+CLIP_GANCHO_LARGO = 1.5  # largo del gancho (en y)
 VIDRIO_ANCHO = 24.74
 VIDRIO_DESDE_PINES = (6.05, 22.95)
 VIDRIO_GROSOR = 1.42
@@ -191,13 +201,33 @@ mx = OLED_PCB_X / 2 + MARCO_HOLGURA
 my = OLED_PCB_Y / 2 + MARCO_HOLGURA
 esquinas = []
 for sx in (-1, 1):
-    for sy in (-1, 1):
-        ex_, ey_ = cx + sx * mx, cy + sy * my          # esquina interior del marco
-        # escuadra: un lado a lo largo de x y otro a lo largo de y, por fuera de la placa
-        esquinas.append(caja(ex_ - sx * MARCO_ESQUINA, ex_ + sx * MARCO_PARED, ey_, ey_ + sy * MARCO_PARED,
-                             zp - MARCO_ALTO, zp + 0.15))
-        esquinas.append(caja(ex_, ex_ + sx * MARCO_PARED, ey_ - sy * MARCO_ESQUINA, ey_ + sy * MARCO_PARED,
-                             zp - MARCO_ALTO, zp + 0.15))
+    sy = 1                                             # escuadras solo arriba (abajo va la base con clics)
+    ex_, ey_ = cx + sx * mx, cy + sy * my              # esquina interior del marco
+    # escuadra: un lado a lo largo de x y otro a lo largo de y, por fuera de la placa
+    esquinas.append(caja(ex_ - sx * MARCO_ESQUINA, ex_ + sx * MARCO_PARED, ey_, ey_ + sy * MARCO_PARED,
+                         zp - MARCO_ALTO, zp + 0.15))
+    esquinas.append(caja(ex_, ex_ + sx * MARCO_PARED, ey_ - sy * MARCO_ESQUINA, ey_ + sy * MARCO_PARED,
+                         zp - MARCO_ALTO, zp + 0.15))
+# Base abajo: repisa a todo lo ancho bajo la orilla de la placa.
+y_base = cy - my                                       # donde se apoya la orilla de abajo de la placa
+z_atras = zp - CLIP_FONDO
+esquinas.append(caja(cx - mx - MARCO_PARED, cx + mx + MARCO_PARED, y_base - MARCO_PARED, y_base,
+                     z_atras, zp + 0.15))
+# Atrás, hasta la mitad: dos pestañas flexibles a los lados (salen de la repisa, no tocan la pared)
+# con un gancho en la punta que se cierra detrás de la placa (clic). Al meter la pantalla, la rampa
+# del gancho abre la pestaña hacia afuera.
+pcb_atras = zp - OLED_PCB_GROSOR
+z_gancho = (pcb_atras - 0.1 - CLIP_GANCHO_ALTO, pcb_atras - 0.1)
+for sx in (-1, 1):
+    xa = cx + sx * mx
+    esquinas.append(caja(xa, xa + sx * CLIP_GROSOR, y_base - MARCO_PARED, CLIP_ARRIBA_Y,
+                         z_atras, pcb_atras + CLIP_SOBRE_PLACA))
+    perfil = Part.makePolygon([V(xa, y_base, z_atras), V(xa - sx * CLIP_CEJA, y_base, z_gancho[0]),
+                               V(xa - sx * CLIP_CEJA, y_base, z_gancho[1]), V(xa + sx * 0.01, y_base, z_gancho[1]),
+                               V(xa + sx * 0.01, y_base, z_atras), V(xa, y_base, z_atras)])
+    gancho = Part.Face(perfil).extrude(V(0, CLIP_GANCHO_LARGO, 0))
+    gancho.translate(V(0, CLIP_ARRIBA_Y - CLIP_GANCHO_LARGO - y_base, 0))
+    esquinas.append(gancho)
 cuerpo = cuerpo.fuse(esquinas)
 
 # ---------- 2. USB-C vertical en el piso, entre las patas ----------
