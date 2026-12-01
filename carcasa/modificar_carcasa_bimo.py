@@ -103,7 +103,7 @@ TECHO_INTERIOR_Y = 32.0
 RANURA_T_Z_FIN = -15.85
 TAPA_HOLGURA = 0.2
 CEJA_T_ALTO = 11.0                # ceja en "T" de y = 24 a 35 (queda arriba de la batería)
-DEDO = ((-19.8, -16.4), 2.0)      # "dedo" delgado sobre la batería: x de..a, grosor (desde la cara interior)
+DEDO = None                       # sin "dedo" sobre la batería (el usuario lo quitó; antes ((-19.8, -16.4), 2.0))
 BORDE_ATRAS_X_DER = -20.0         # borde de 0.65 mm por dentro de la pared de atrás (detiene la batería)
 BORDE_ATRAS_Z = -19.14
 # Clic (como la tapa de pilas de un control remoto): lengüeta flexible abajo, al centro, con un
@@ -259,7 +259,7 @@ cuerpo = cuerpo.cut(caja(PARED_IZQ_X, BOLSILLO_X_DER, BOLSILLO_FONDO_Y, PISO_INT
 
 # ---------- 5. Tapa trasera con clic (pieza aparte) ----------
 # Placa que llena la abertura; ceja en "T" arriba (engancha en la ranura del techo para que no se
-# salga hacia afuera) con un "dedo" que detiene la batería por arriba; y abajo una lengüeta con
+# salga hacia afuera) y abajo una lengüeta con
 # un diente que hace clic en una ventanita de la pared (para que no se suba).
 zf, zi = PARED_ATRAS_Z
 ax = ABERTURA_X - TAPA_HOLGURA
@@ -281,8 +281,9 @@ rt = RANURA_T_MEDIO_ANCHO - TAPA_HOLGURA
 zt = RANURA_T_Z_FIN - TAPA_HOLGURA
 tapa = tapa.fuse(caja(-rt, rt, y_ceja[0], y_ceja[1], zi, zt))
 # dedo delgado que baja de la ceja hasta la orilla de arriba de la batería
-(dx0, dx1), dg = DEDO
-tapa = tapa.fuse(caja(dx0, dx1, y_bat_arriba, y_ceja[0] + 0.01, zi, zi + dg))
+if DEDO:
+    (dx0, dx1), dg = DEDO
+    tapa = tapa.fuse(caja(dx0, dx1, y_bat_arriba, y_ceja[0] + 0.01, zi, zi + dg))
 
 # Lengüeta: se corta una "U" en la placa y se adelgaza por dentro para que se doble.
 lw = LENGUETA_MEDIO_ANCHO

@@ -536,6 +536,10 @@ Diseño acordado para cuando se programe la placa:
 - **Borde de atrás:** del borde de 0.65 mm por dentro de la pared de atrás quedaba una tirita con escalón junto a la ranura del techo; ahora se quita completo arriba de la batería (abajo se queda porque detiene la batería por detrás).
 - Comprobado: la batería entra (por atrás, subiéndola y bajándola en su pared) y no tiene juego; la placa y el vidrio entran en el marco y no se corren; la tapa con clic sigue funcionando y tapa la ranura.
 
+### Tapa sin el "dedo" de la batería — 2026-11-30
+- A pedido del usuario se quitó el "dedo" de la tapa que detenía la batería por arriba. Ahora la batería solo la sujeta la pared de abajo (11 mm): puede subir hasta 7 mm (hasta la ceja de la tapa) pero sigue metida 4 mm en su pared. Si se mueve, poner cinta espumosa encima o cinta doble cara abajo. El clic de la tapa sigue funcionando igual.
+- Los STL ahora se guardan en formato binario (la carcasa pasó de 24 MB a 1.1 MB) y los dos botones de la cara quedan unidos al cuerpo, para que la malla salga cerrada y sin errores.
+
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
 - Ya se tiene el **cable delgado** para el armado.
