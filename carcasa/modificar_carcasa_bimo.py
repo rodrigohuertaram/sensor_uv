@@ -7,6 +7,7 @@
 #   Carcasa_BIMO_v3.step / .stl      la carcasa modificada
 #   Soporte_XIAO.step / .stl         soporte de la XIAO (entra a presión en el piso)
 #   Tapa_Trasera.step / .stl         tapa de atrás (entra deslizándose desde arriba y cierra con clic)
+#   Seguro_Pantalla.step / .stl      barra que baja por detrás de la pantalla para que no se vaya hacia atrás
 # Las piezas sueltas se guardan acostadas, listas para imprimir.
 #
 # Ejes del modelo: X = ancho (batería en -X), Y = alto (patas en -Y, sensor en +Y),
@@ -46,15 +47,19 @@ MARCO_PARED = 1.2
 MARCO_ALTO = 2.0         # desde la pared (la placa mide 1.2)
 MARCO_ESQUINA = 5.0      # largo de cada lado de la escuadra
 OLED_PCB_GROSOR = 1.2
-# Abajo: repisa + 2 pestañas de clic a los lados que suben hasta la mitad de la placa (lejos de los
-# pines de arriba) y se enganchan detrás de ella.
-CLIP_FONDO = 2.6         # qué tan atrás llega la repisa (desde la pared)
-CLIP_GROSOR = 1.0        # grosor de la pestaña (se dobla hacia afuera al meter la placa)
-CLIP_ARRIBA_Y = 6.0      # hasta dónde sube la pestaña (la placa va de y ≈ -4.8 a 21.8)
-CLIP_SOBRE_PLACA = 0.3   # la pestaña no llega a la pared: termina 0.3 mm por delante de la cara de atrás de la placa
-CLIP_CEJA = 0.6          # cuánto se mete el gancho detrás de la placa
-CLIP_GANCHO_ALTO = 0.6   # grosor del gancho
-CLIP_GANCHO_LARGO = 1.5  # largo del gancho (en y)
+# Base de la pantalla: repisa abajo y dos paredes gruesas a los lados (a todo lo alto de la placa).
+# Detrás de la placa, una barra-seguro (pieza aparte) baja por dos ranuras de las paredes hasta la
+# mitad de la placa (lejos de los pines de arriba) y la detiene para que no se vaya hacia atrás.
+LADO_GROSOR_IZQ = 2.3    # del lado de la batería no cabe más (queda a 0.2 mm de ella)
+LADO_GROSOR_DER = 3.0
+BASE_FONDO = 4.8         # qué tan atrás llegan la repisa y las paredes (desde la pared de enfrente)
+BARRA_ALTO = 4.0         # alto de la barra-seguro (en y)
+BARRA_ABAJO_Y = 2.0      # donde se apoya la barra (fondo de las ranuras)
+BARRA_GROSOR = 3.0       # de adelante hacia atrás
+BARRA_EN_RANURA = 1.2    # cuánto entra la barra en cada ranura
+BARRA_HOLGURA = 0.1
+BARRA_APOYO = 2.5        # la barra solo toca la placa en sus orillas (2.5 mm de cada lado)
+BARRA_HUECO = 1.8        # hueco en medio de la barra para los componentes de atrás de la placa
 VIDRIO_ANCHO = 24.74
 VIDRIO_DESDE_PINES = (6.05, 22.95)
 VIDRIO_GROSOR = 1.42
@@ -199,34 +204,30 @@ v_x = VIDRIO_ANCHO / 2 + HOLGURA
 cuerpo = cuerpo.cut(caja(cx - v_x, cx + v_x, v_y0, v_y1, zp - 0.01, zp + VIDRIO_GROSOR + 0.1))
 mx = OLED_PCB_X / 2 + MARCO_HOLGURA
 my = OLED_PCB_Y / 2 + MARCO_HOLGURA
-esquinas = []
-for sx in (-1, 1):
-    sy = 1                                             # guías solo arriba (abajo va la base con clics)
-    ex_, ey_ = cx + sx * mx, cy + sy * my              # esquina interior del marco
-    # guía a un lado de la placa (sin "techo" arriba, para poder meter la pantalla)
-    esquinas.append(caja(ex_, ex_ + sx * MARCO_PARED, ey_ - sy * MARCO_ESQUINA, ey_,
-                         zp - MARCO_ALTO, zp + 0.15))
-# Base abajo: repisa a todo lo ancho bajo la orilla de la placa.
 y_base = cy - my                                       # donde se apoya la orilla de abajo de la placa
-z_atras = zp - CLIP_FONDO
-esquinas.append(caja(cx - mx - MARCO_PARED, cx + mx + MARCO_PARED, y_base - MARCO_PARED, y_base,
-                     z_atras, zp + 0.15))
-# Atrás, hasta la mitad: dos pestañas flexibles a los lados (salen de la repisa, no tocan la pared)
-# con un gancho en la punta que se cierra detrás de la placa (clic). Al meter la pantalla, la rampa
-# del gancho abre la pestaña hacia afuera.
+y_arriba = cy + my                                     # orilla de arriba de la placa (sin "techo")
+z_atras = zp - BASE_FONDO
 pcb_atras = zp - OLED_PCB_GROSOR
-z_gancho = (pcb_atras - 0.1 - CLIP_GANCHO_ALTO, pcb_atras - 0.1)
+gruesos = {-1: LADO_GROSOR_IZQ, 1: LADO_GROSOR_DER}
+piezas_base = [caja(cx - mx - gruesos[-1], cx + mx + gruesos[1], y_base - MARCO_PARED, y_base,
+                    z_atras, zp + 0.15)]           # repisa abajo
 for sx in (-1, 1):
     xa = cx + sx * mx
-    esquinas.append(caja(xa, xa + sx * CLIP_GROSOR, y_base - MARCO_PARED, CLIP_ARRIBA_Y,
-                         z_atras, pcb_atras + CLIP_SOBRE_PLACA))
-    perfil = Part.makePolygon([V(xa, y_base, z_atras), V(xa - sx * CLIP_CEJA, y_base, z_gancho[0]),
-                               V(xa - sx * CLIP_CEJA, y_base, z_gancho[1]), V(xa + sx * 0.01, y_base, z_gancho[1]),
-                               V(xa + sx * 0.01, y_base, z_atras), V(xa, y_base, z_atras)])
-    gancho = Part.Face(perfil).extrude(V(0, CLIP_GANCHO_LARGO, 0))
-    gancho.translate(V(0, CLIP_ARRIBA_Y - CLIP_GANCHO_LARGO - y_base, 0))
-    esquinas.append(gancho)
-cuerpo = cuerpo.fuse(esquinas)
+    piezas_base.append(caja(xa, xa + sx * gruesos[sx], y_base - MARCO_PARED, y_arriba,
+                            z_atras, zp + 0.15))   # pared gruesa del lado
+cuerpo = cuerpo.fuse(piezas_base)
+# Ranuras para la barra-seguro (abiertas arriba, detrás de la placa)
+z_barra = (pcb_atras - BARRA_HOLGURA / 2 - BARRA_GROSOR, pcb_atras - BARRA_HOLGURA / 2)
+for sx in (-1, 1):
+    xa = cx + sx * mx
+    cuerpo = cuerpo.cut(caja(xa - sx * 0.01, xa + sx * (BARRA_EN_RANURA + BARRA_HOLGURA), BARRA_ABAJO_Y, y_arriba + 1,
+                             z_barra[0] - BARRA_HOLGURA, z_barra[1] + BARRA_HOLGURA / 2))
+# Barra-seguro (pieza aparte): de ranura a ranura; solo toca la placa en sus orillas
+bx = mx + BARRA_EN_RANURA
+barra = caja(cx - bx, cx + bx, BARRA_ABAJO_Y, BARRA_ABAJO_Y + BARRA_ALTO, z_barra[0], z_barra[1])
+barra = barra.cut(caja(cx - (OLED_PCB_X / 2 - BARRA_APOYO), cx + (OLED_PCB_X / 2 - BARRA_APOYO),
+                       BARRA_ABAJO_Y - 1, BARRA_ABAJO_Y + BARRA_ALTO + 1,
+                       z_barra[1] - BARRA_HUECO, z_barra[1] + 1))
 
 # ---------- 2. USB-C vertical en el piso, entre las patas ----------
 y_pared = PISO_INTERIOR_Y - PARED_QUE_QUEDA
@@ -336,10 +337,10 @@ cuerpo = cuerpo.cut(caja(-vw, vw, vy0, vy1, zf - 0.1, z_piel + 0.01))
 
 # ---------- Revisar y guardar ----------
 cuerpo = cuerpo.removeSplitter()
-for nombre, pieza in [("carcasa", cuerpo), ("soporte", soporte), ("tapa", tapa)]:
+for nombre, pieza in [("carcasa", cuerpo), ("soporte", soporte), ("tapa", tapa), ("barra", barra)]:
     if not pieza.isValid() or len(pieza.Solids) != 1:
         raise RuntimeError(f"La pieza '{nombre}' no quedó como una sola pieza válida.")
-for nombre, pieza in [("soporte", soporte), ("tapa", tapa)]:
+for nombre, pieza in [("soporte", soporte), ("tapa", tapa), ("barra", barra)]:
     comun = pieza.common(cuerpo)
     if comun.Volume > 0.05:
         b = comun.BoundBox
@@ -354,4 +355,6 @@ guardar(soporte, "Soporte_XIAO_colocado")           # en su lugar dentro de la c
 guardar(acostar(soporte, -90), "Soporte_XIAO")        # placa hacia abajo, para imprimir
 guardar(tapa, "Tapa_Trasera_colocada")
 guardar(acostar(tapa, 0), "Tapa_Trasera")            # cara de afuera hacia abajo, ceja hacia arriba
+guardar(barra, "Seguro_Pantalla_colocado")
+guardar(acostar(barra, 0), "Seguro_Pantalla")          # acostada, para imprimir
 print("Listo en", CARPETA, flush=True)

@@ -548,6 +548,11 @@ Diseño acordado para cuando se programe la placa:
 ### Guías de arriba de la pantalla sin "techo" — 2026-11-30
 - A pedido del usuario se quitó la parte horizontal ("techo") de las escuadras de arriba de la pantalla; quedan solo las guías de los lados. La pantalla se mete empujándola desde atrás hasta el clic de las pestañas de abajo (no se puede deslizar desde arriba: 7 mm arriba está el techo interior de BMO). Sin el techo, la pantalla puede subir hasta 7 mm si BMO se voltea; si hace falta, se pueden agregar dos topes pequeños en las esquinas o una gota de silicón.
 
+### Base de la pantalla con paredes gruesas y barra-seguro — 2026-12-01
+- A pedido del usuario, las guías delgadas y las pestañas de clic de 1 mm de la pantalla (frágiles al quitar los soportes) se cambiaron por **paredes gruesas a los lados** (2.3 mm del lado de la batería, 3 mm del otro; a todo lo alto de la placa) y una **repisa** abajo, todo de 4.8 mm de fondo.
+- Para que la pantalla no se vaya hacia atrás: una **barra-seguro** aparte (`Seguro_Pantalla`, 29.4 × 4 × 3 mm) que baja por dos ranuras de las paredes hasta la mitad de la placa (y = 2 a 6), lejos de los pines de arriba. Solo toca las orillas de la placa (2.5 mm de cada lado); en medio tiene un hueco de 1.8 mm para los componentes de atrás.
+- Armado: meter la pantalla desde atrás en su marco y bajar la barra por las ranuras hasta que tope. Comprobado: la pantalla y la barra entran sin chocar, con la barra la pantalla no se va hacia atrás, y no chocan con la batería, la tapa ni el soporte de la XIAO.
+
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
 - Ya se tiene el **cable delgado** para el armado.
