@@ -15,6 +15,7 @@
 import os
 
 import FreeCAD as App
+import MeshPart
 import Part
 
 ORIGINAL = (r"C:\Users\rodri\OneDrive\Documents\Rodrigo\Ibero\Semestres\Semestre_7"
@@ -137,7 +138,9 @@ def ovalo_vertical(cx, cz, ancho_x, largo_z, y0, y1):
 
 def guardar(forma, nombre):
     forma.exportStep(os.path.join(CARPETA, nombre + ".step"))
-    forma.exportStl(os.path.join(CARPETA, nombre + ".stl"))
+    # STL binario (mucho más ligero que el de texto); 0.02 mm de precisión en las curvas
+    malla = MeshPart.meshFromShape(Shape=forma, LinearDeflection=0.02, AngularDeflection=0.2618, Relative=False)
+    malla.write(os.path.join(CARPETA, nombre + ".stl"))
 
 
 def acostar(forma, angulo_y):
@@ -314,7 +317,10 @@ for nombre, pieza in [("soporte", soporte), ("tapa", tapa)]:
         raise RuntimeError(f"La pieza '{nombre}' choca con la carcasa ({comun.Volume:.2f} mm³) en "
                            f"x {b.XMin:.2f}..{b.XMax:.2f}, y {b.YMin:.2f}..{b.YMax:.2f}, z {b.ZMin:.2f}..{b.ZMax:.2f}.")
 
-guardar(Part.makeCompound([cuerpo] + piezas_sueltas), "Carcasa_BIMO_v3")
+carcasa_final = cuerpo.fuse(piezas_sueltas).removeSplitter()   # los 2 botones de la cara, unidos al cuerpo
+if len(carcasa_final.Solids) != 1:
+    carcasa_final = Part.makeCompound([cuerpo] + piezas_sueltas)
+guardar(carcasa_final, "Carcasa_BIMO_v3")
 guardar(soporte, "Soporte_XIAO_colocado")           # en su lugar dentro de la carcasa (para revisar)
 guardar(acostar(soporte, -90), "Soporte_XIAO")        # placa hacia abajo, para imprimir
 guardar(tapa, "Tapa_Trasera_colocada")
