@@ -201,12 +201,10 @@ mx = OLED_PCB_X / 2 + MARCO_HOLGURA
 my = OLED_PCB_Y / 2 + MARCO_HOLGURA
 esquinas = []
 for sx in (-1, 1):
-    sy = 1                                             # escuadras solo arriba (abajo va la base con clics)
+    sy = 1                                             # guías solo arriba (abajo va la base con clics)
     ex_, ey_ = cx + sx * mx, cy + sy * my              # esquina interior del marco
-    # escuadra: un lado a lo largo de x y otro a lo largo de y, por fuera de la placa
-    esquinas.append(caja(ex_ - sx * MARCO_ESQUINA, ex_ + sx * MARCO_PARED, ey_, ey_ + sy * MARCO_PARED,
-                         zp - MARCO_ALTO, zp + 0.15))
-    esquinas.append(caja(ex_, ex_ + sx * MARCO_PARED, ey_ - sy * MARCO_ESQUINA, ey_ + sy * MARCO_PARED,
+    # guía a un lado de la placa (sin "techo" arriba, para poder meter la pantalla)
+    esquinas.append(caja(ex_, ex_ + sx * MARCO_PARED, ey_ - sy * MARCO_ESQUINA, ey_,
                          zp - MARCO_ALTO, zp + 0.15))
 # Base abajo: repisa a todo lo ancho bajo la orilla de la placa.
 y_base = cy - my                                       # donde se apoya la orilla de abajo de la placa

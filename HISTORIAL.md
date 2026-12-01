@@ -545,6 +545,9 @@ Diseño acordado para cuando se programe la placa:
 - Para meter la pantalla: empujarla desde atrás hacia su lugar; las pestañas se abren 0.65 mm y hacen clic detrás de la placa. Para sacarla: abrir las pestañas hacia afuera con la uña.
 - Comprobado por simulación: la placa entra sin chocar con nada fijo, se apoya en la repisa, no se sale hacia atrás ni se recorre, y detrás de la mitad de arriba no hay nada (pines libres).
 
+### Guías de arriba de la pantalla sin "techo" — 2026-11-30
+- A pedido del usuario se quitó la parte horizontal ("techo") de las escuadras de arriba de la pantalla; quedan solo las guías de los lados. La pantalla se mete empujándola desde atrás hasta el clic de las pestañas de abajo (no se puede deslizar desde arriba: 7 mm arriba está el techo interior de BMO). Sin el techo, la pantalla puede subir hasta 7 mm si BMO se voltea; si hace falta, se pueden agregar dos topes pequeños en las esquinas o una gota de silicón.
+
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
 - Ya se tiene el **cable delgado** para el armado.
