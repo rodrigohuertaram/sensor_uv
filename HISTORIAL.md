@@ -569,6 +569,10 @@ Diseño acordado para cuando se programe la placa:
 - Al volver a probar la XIAO: el sensor no contestaba (cables de datos; ya corregido) y la pantalla no prendía. Se encontró el GND de la pantalla mal conectado y se corrigió.
 - Aun así la pantalla **no prende**: contesta todos los mensajes sin fallas (0 de 300 a 100 kHz), no se ve la imagen fija del programa de prueba (librería normal) y tampoco se ilumina con la orden de prender todos los pixeles (nueva orden `w` del programa de prueba). Entre sus patitas VCC y GND hay **3.3 V**. Conclusión: **la pantalla está dañada** (probablemente el vidrio o su cinta flexible, que en fotos de octubre se veían despegados y doblados). **Hay que cambiarla** por otra OLED 0.96" I2C SSD1306 de 4 pines (GND, VCC, SCL, SDA); el programa ya sirve para ella.
 - Mientras tanto el dispositivo funciona sin pantalla (sensor, cuenta, buzzer, botón y la app por Bluetooth).
+- **Probado ese mismo día sin pantalla (modo demo, UV fijado en 13):**
+  - **Buzzer** (conectado en el protoboard, sin soldar): suena **5 s, calla 3 s y repite** hasta que se presiona el botón. ✅
+  - **Botón físico**: calla el buzzer, suena "listo" y la cuenta empieza de cero. ✅
+  - **App por Bluetooth**: al conectarse la placa recibe el perfil (resuelve la duda del 2026-10-28 de si lo mandaba al reconectar); **"Silenciar el dispositivo"** calla el buzzer y la alerta sigue; **"Ya me puse bloqueador"** reinicia la cuenta. Probado en 3 vueltas seguidas. ✅
 - Se descartó que la causa fuera el programa: se quitó de cada imagen la repetición de los ajustes de arranque de la pantalla (fuente de voltaje, relojes), que según el fabricante solo van al encender.
 
 ---
