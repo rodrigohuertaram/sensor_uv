@@ -18,6 +18,7 @@
 //   x   buscar el sensor y la pantalla en todos los pines (por si un cable quedó en otro pin)
 //   c   buscar pines unidos entre sí o pegados a GND
 //   e   contar fallas del I2C con la pantalla y el sensor (para encontrar un cable flojo)
+//   w   prender todos los pixeles (si sigue negra, falla el panel, su cinta o la energía)
 //   q   imagen fija en la pantalla y dejar de mandarle datos (para ver si la falla es de la pantalla)
 //
 // Conexiones: ver DIAGRAMA_CONEXIONES.md (pines en pines.h).
@@ -298,6 +299,16 @@ void leerOrdenes() {
     case 'x': buscarEnTodosLosPines(); break;
     case 'c': buscarCortos(); break;
     case 'e': contarErrores(); break;
+    case 'w':  // prender todos los pixeles (sin importar la imagen): prueba el panel
+      if (hayPantalla) {
+        pantalla.ssd1306_command(SSD1306_CHARGEPUMP);
+        pantalla.ssd1306_command(0x14);
+        pantalla.ssd1306_command(SSD1306_DISPLAYON);
+        pantalla.ssd1306_command(0xA5);  // todos los pixeles prendidos
+        pantallaCongelada = true;
+        Serial.println("Todos los pixeles prendidos: la pantalla debe verse toda blanca. 'q' dos veces para volver.");
+      }
+      break;
     case 'q':
       if (pantallaCongelada) {
         pantallaCongelada = false;
@@ -368,6 +379,11 @@ void loop() {
     ultimaLecturaMs = ahora;
     if (haySensor && sensor.newDataAvailable()) {
       cuentas = sensor.readUVS();
+      if (cuentas > 0xFFFFF) {  // más de 20 bits: la lectura falló por el I2C
+        Serial.println("Lectura del sensor fallida (I2C), se ignora");
+        cuentas = 0;
+        return;
+      }
       uvi = cuentas / CUENTAS_POR_UVI;
       Serial.printf("Cuentas: %lu   Indice UV: %.1f   (%s)\n", (unsigned long)cuentas, uvi, nivelUV(uvi));
     }

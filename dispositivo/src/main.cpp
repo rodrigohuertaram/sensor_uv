@@ -1,4 +1,4 @@
-﻿// Solaris Shield - programa del dispositivo ("la placa es el cerebro").
+// Solaris Shield - programa del dispositivo ("la placa es el cerebro").
 //
 // Mide el UV, cuenta la dosis de sol con el perfil guardado, muestra todo en la pantalla
 // y avisa con el buzzer cuando toca reaplicar bloqueador. Lo acordado está en
@@ -28,6 +28,7 @@
 #include "buzzer.h"
 #include "config.h"
 #include "dormir.h"
+#include "i2c.h"
 #include "memoria.h"
 #include "pantalla.h"
 #include "pines.h"
@@ -157,8 +158,9 @@ void mostrarEstado() {
   Serial.printf("Limite %.0f J/m2 | tope %.0f min | dosis %.1f | expuesto %.1f min | toca reaplicar: %s\n",
                 calculo.limiteDosis(), calculo.topeTiempoMin(), calculo.dosis,
                 calculo.tiempoExpuestoS / 60.0f, calculo.tocaReaplicar ? "si" : "no");
-  Serial.printf("Pantalla: %lu pedazos reenviados, %lu perdidos (con buenos cables, casi 0)\n",
-                (unsigned long)pantalla.fallas(), (unsigned long)pantalla.perdidas());
+  Serial.printf("Pantalla: %lu pedazos reenviados, %lu perdidos (con buenos cables, casi 0) | I2C a %lu kHz\n",
+                (unsigned long)pantalla.fallas(), (unsigned long)pantalla.perdidas(),
+                (unsigned long)(velocidadI2C / 1000));
 }
 
 void leerOrdenSerie() {
@@ -228,6 +230,8 @@ void setup() {
   bool veniaDeDormir = despertoPorBoton() && recuperarCuentaAlDespertar(calculo);
 
   pantalla.iniciar();
+  // Con la pantalla ya prendida: ella mete el ruido que hace fallar unas velocidades
+  elegirVelocidadI2C();
   sensor.iniciar();
   bluetooth::iniciar();
   publicarConfiguracion();

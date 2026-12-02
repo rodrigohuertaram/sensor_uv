@@ -575,6 +575,14 @@ Diseño acordado para cuando se programe la placa:
   - **App por Bluetooth**: al conectarse la placa recibe el perfil (resuelve la duda del 2026-10-28 de si lo mandaba al reconectar); **"Silenciar el dispositivo"** calla el buzzer y la alerta sigue; **"Ya me puse bloqueador"** reinicia la cuenta. Probado en 3 vueltas seguidas. ✅
 - Se descartó que la causa fuera el programa: se quitó de cada imagen la repetición de los ajustes de arranque de la pantalla (fuente de voltaje, relojes), que según el fabricante solo van al encender.
 
+### Arreglos del I2C en la placa, subidos — 2026-12-02
+- Se suben (a pedido del usuario) los cambios del programa de la placa hechos del 2026-10-30 al 2026-12-02:
+  - **Velocidad del I2C automática** (`src/i2c.cpp`): al encender, con la pantalla ya prendida, prueba 100 y 50 kHz con la pantalla y el sensor y se queda con la que falle menos; si un pedazo de imagen no llega ni con 10 intentos, baja a 50 kHz. Ya no se usa 400 kHz (ahí llegaban mensajes alterados sin aviso).
+  - **Lecturas fallidas del sensor se ignoran** (`src/sensor_uv.cpp`): antes una lectura fallida se tomaba como UV de 1 867 377.
+  - **Pantalla** (`src/pantalla.cpp`): antes de cada imagen repite los ajustes de posición, contraste y "prende la pantalla" (no los de arranque de la fuente de voltaje).
+  - **Programa de prueba**: orden `w` (prender todos los pixeles) y lecturas fallidas del sensor avisadas.
+- Probado el 2026-12-02 en la XIAO: elige 100 kHz con 0 fallas, el sensor lee bien y funcionan alarma, botón y app. **La imagen de la pantalla no se pudo comprobar** porque la pantalla está dañada; revisarla con la pantalla nueva.
+
 ---
 
 ## 6. Mejoras a futuro

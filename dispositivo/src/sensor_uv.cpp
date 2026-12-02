@@ -19,8 +19,13 @@ bool SensorUV::iniciar() {
 float SensorUV::leer() {
   if (simulado_ || !hay_) return uvi_;
   if (ltr_.newDataAvailable()) {
-    cuentas_ = ltr_.readUVS();
-    uvi_ = cuentas_ / kCuentasPorUvi;
+    uint32_t cuentas = ltr_.readUVS();
+    // El sensor da 20 bits (hasta 1 048 575). Más que eso es una lectura que falló por el I2C
+    // (llega 0xFFFFFFFF = UV de 1 867 377): se ignora y se queda el valor anterior.
+    if (cuentas <= 0xFFFFF) {
+      cuentas_ = cuentas;
+      uvi_ = cuentas_ / kCuentasPorUvi;
+    }
   }
   return uvi_;
 }

@@ -3,6 +3,7 @@
 #include <CalculoUV.h>
 #include <Avisos.h>
 
+#include "i2c.h"
 #include "pines.h"
 
 // true si alguna pieza contesta en esa dirección del I2C
@@ -24,7 +25,7 @@ bool Pantalla::ordenes(const uint8_t *lista, uint8_t cantidad) {
 static void reiniciarI2C() {
   Wire.end();
   Wire.begin(PIN_SDA, PIN_SCL);
-  Wire.setClock(VELOCIDAD_I2C);
+  Wire.setClock(velocidadI2C);
 }
 
 // Manda la imagen a la pantalla revisando que cada pedazo llegue; si uno falla, lo reintenta
@@ -36,13 +37,22 @@ static void reiniciarI2C() {
 void Pantalla::mostrar() {
   // Cada lista empieza con dos órdenes "no hacer nada" (0xE3): si un mensaje anterior se cortó
   // y la pantalla quedó esperando un número, se los come a ellos y no a una orden de verdad.
-  const uint8_t ajustes[] = {0xE3, 0xE3, SSD1306_DEACTIVATE_SCROLL,
-                             SSD1306_SETSTARTLINE | 0,
+  // Ajustes de posición, contraste y "prende la pantalla": si un mensaje alterado la mueve o la
+  // apaga, se corrige sola en la siguiente imagen. NO se repiten los ajustes de arranque de la
+  // fuente de voltaje y los relojes (CHARGEPUMP, MULTIPLEX, CLOCKDIV, COMPINS, PRECHARGE, VCOM):
+  // el 2026-10-30 se mandaron en cada imagen y la pantalla se quedó en negro (2026-12-02); el
+  // fabricante dice que van con la pantalla apagada, solo al encender (begin de la librería).
+  const uint8_t ajustes[] = {0xE3, 0xE3,
                              SSD1306_SETDISPLAYOFFSET, 0,
+                             SSD1306_SETSTARTLINE | 0,
+                             SSD1306_MEMORYMODE, 0x00,  // horizontal
                              SSD1306_SEGREMAP | 0x1,
                              SSD1306_COMSCANDEC,
-                             SSD1306_MEMORYMODE, 0x00,  // horizontal
-                             static_cast<uint8_t>(invertida_ ? SSD1306_INVERTDISPLAY : SSD1306_NORMALDISPLAY)};
+                             SSD1306_SETCONTRAST, 0xCF,
+                             SSD1306_DISPLAYALLON_RESUME,
+                             static_cast<uint8_t>(invertida_ ? SSD1306_INVERTDISPLAY : SSD1306_NORMALDISPLAY),
+                             SSD1306_DEACTIVATE_SCROLL,
+                             SSD1306_DISPLAYON};
   for (int intento = 0; intento < 5 && !ordenes(ajustes, sizeof(ajustes)); intento++) {
     reiniciarI2C();
   }
@@ -68,7 +78,14 @@ void Pantalla::mostrar() {
           reiniciarI2C();
         }
       }
-      if (!llego) perdidas_++;
+      if (!llego) {
+        perdidas_++;
+        // Ni con 10 intentos: esta velocidad no sirve con estos cables, se baja (100 > 50 kHz)
+        if (velocidadI2C > 50000) {
+          velocidadI2C = 50000;
+          Wire.setClock(velocidadI2C);
+        }
+      }
     }
   }
 }
@@ -79,6 +96,7 @@ bool Pantalla::iniciar() {
   uint8_t direccion = responde(0x3C) ? 0x3C : (responde(0x3D) ? 0x3D : 0);
   hay_ = direccion != 0 && oled_.begin(SSD1306_SWITCHCAPVCC, direccion);
   direccion_ = direccion;
+  Wire.setClock(velocidadI2C);  // begin() de la librería cambia la velocidad
   if (hay_) {
     oled_.setTextColor(SSD1306_WHITE);
     oled_.cp437(true);
