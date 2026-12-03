@@ -124,6 +124,16 @@ CEJA_T_ALTO = 11.0                # ceja en "T" de y = 24 a 35 (queda arriba de 
 DEDO = None                       # sin "dedo" sobre la batería (el usuario lo quitó; antes ((-19.8, -16.4), 2.0))
 BORDE_ATRAS_X_DER = -20.0         # borde de 0.65 mm por dentro de la pared de atrás (detiene la batería)
 BORDE_ATRAS_Z = -19.14
+# Botón táctil de 6 x 6 mm (2 patas) en el círculo grande de la cara (el botón rojo de BMO)
+BOTON_CENTRO = (15.0, -11.2)
+FRENTE_Z = 15.85                  # cara de enfrente en esa zona (la pared mide 2 mm)
+BOTON_HUECO_D = 10.0              # agujero original que se rellena
+BOTON_ADORNO_FONDO = 0.4          # círculo de adorno que se deja
+BOTON_ASIENTO = 6.3               # asiento cuadrado para el cuerpo del botón (6.0 + 0.3)
+BOTON_ASIENTO_FONDO = 1.0
+BOTON_RANURA = (7.4, 1.4)         # ranura para las 2 patas (sirve para patas a 4.5 o 6.5 mm)
+BOTON_REFUERZO_D = 11.0           # refuerzo redondo por dentro, detrás del botón
+BOTON_REFUERZO_GROSOR = 1.5
 # Pestaña de llavero arriba, al centro, entre el hueco del sensor (z > -8.0) y la ranura de la tapa (z < -15.85)
 LLAVERO_Z = (-14.0, -10.0)        # 4 mm de grueso
 LLAVERO_ANCHO = 12.0
@@ -362,6 +372,20 @@ hueco_ll = caja(-ha / 2 + hr, ha / 2 - hr, hy - hr, hy + hr, lz0 - 1, lz1 + 1)
 hueco_ll = hueco_ll.fuse([Part.makeCylinder(hr, lz1 - lz0 + 2, V(sx * (ha / 2 - hr), hy, lz0 - 1), V(0, 0, 1))
                           for sx in (-1, 1)])
 cuerpo = cuerpo.fuse(pestana.cut(hueco_ll))
+
+# ---------- 7. Botón "Ya me reapliqué" (táctil de 6 x 6 mm, 2 patas) ----------
+# Se rellena el agujero redondo de la cara; queda un círculo de adorno poco profundo, un asiento
+# cuadrado para el cuerpo del botón y una ranura por donde pasan las 2 patas hacia adentro. Por
+# dentro, un refuerzo redondo detrás del botón.
+bx_, by_ = BOTON_CENTRO
+cuerpo = cuerpo.fuse([cilindro_z(bx_, by_, BOTON_HUECO_D + 0.1, zp - 0.05, FRENTE_Z),
+                      cilindro_z(bx_, by_, BOTON_REFUERZO_D, zp - BOTON_REFUERZO_GROSOR, zp + 0.05)])
+cuerpo = cuerpo.cut(cilindro_z(bx_, by_, BOTON_HUECO_D, FRENTE_Z - BOTON_ADORNO_FONDO, FRENTE_Z + 1))
+bs = BOTON_ASIENTO / 2
+cuerpo = cuerpo.cut(caja(bx_ - bs, bx_ + bs, by_ - bs, by_ + bs, FRENTE_Z - BOTON_ASIENTO_FONDO, FRENTE_Z + 1))
+rl, ra = BOTON_RANURA
+cuerpo = cuerpo.cut(caja(bx_ - rl / 2, bx_ + rl / 2, by_ - ra / 2, by_ + ra / 2,
+                         zp - BOTON_REFUERZO_GROSOR - 1, FRENTE_Z + 1))
 
 # ---------- Revisar y guardar ----------
 cuerpo = cuerpo.removeSplitter()
