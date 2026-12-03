@@ -560,6 +560,11 @@ Diseño acordado para cuando se programe la placa:
 ### Paredes de la pantalla solo en la mitad de abajo — 2026-12-01
 - A pedido del usuario, las paredes gruesas de los lados de la pantalla ahora llegan solo hasta la mitad de la placa (y = 8.5, donde va la barra-seguro); la mitad de arriba queda libre para meter la pantalla sin chocar con el techo. Comprobado: la pantalla entra desde arriba y desde atrás, no se recorre, y la barra sigue funcionando.
 
+### Pestaña de llavero — 2026-12-03
+- Se agregó arriba, al centro, una **pestaña de llavero** (12 mm de ancho, 4 mm de grueso, sale 9.5 mm del techo, punta redondeada) con un **orificio alargado de 6 × 3.5 mm** de enfrente hacia atrás, para un cincho (de hasta 4.8 mm) o una argolla. Va en el espacio entre el hueco del sensor y la ranura de la tapa (a 2 mm de cada uno). BMO ahora mide 109.5 mm de alto.
+- Comprobado: pasa un cincho de 4.8 × 1.2 mm, y siguen entrando la tapa, la pantalla y la base del sensor.
+- El script ahora genera también `Ensamble_BMO_v3.step` (antes se hacía con un script temporal).
+
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
 - Ya se tiene el **cable delgado** para el armado.

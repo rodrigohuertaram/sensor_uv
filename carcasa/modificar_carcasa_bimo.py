@@ -16,6 +16,7 @@
 import os
 
 import FreeCAD as App
+import Import
 import MeshPart
 import Part
 
@@ -123,6 +124,12 @@ CEJA_T_ALTO = 11.0                # ceja en "T" de y = 24 a 35 (queda arriba de 
 DEDO = None                       # sin "dedo" sobre la batería (el usuario lo quitó; antes ((-19.8, -16.4), 2.0))
 BORDE_ATRAS_X_DER = -20.0         # borde de 0.65 mm por dentro de la pared de atrás (detiene la batería)
 BORDE_ATRAS_Z = -19.14
+# Pestaña de llavero arriba, al centro, entre el hueco del sensor (z > -8.0) y la ranura de la tapa (z < -15.85)
+LLAVERO_Z = (-14.0, -10.0)        # 4 mm de grueso
+LLAVERO_ANCHO = 12.0
+LLAVERO_ALTO = 9.5                # cuánto sale arriba del techo
+LLAVERO_HUECO = (6.0, 3.5)        # orificio alargado (para cincho de hasta 4.8 mm o argolla)
+LLAVERO_HUECO_BAJA = 0.5          # el orificio queda un poco abajo del centro del arco
 # Clic (como la tapa de pilas de un control remoto): lengüeta flexible abajo, al centro, con un
 # diente que sale por una ventanita de la pared de abajo. Para abrir: empujar el diente y subir la tapa.
 LENGUETA_MEDIO_ANCHO = 5.0
@@ -342,6 +349,20 @@ cuerpo = cuerpo.cut(caja(-lw - TAPA_HOLGURA, lw + TAPA_HOLGURA, PUNTA_Y - 0.3, A
 vw, vy0, vy1 = VENTANA
 cuerpo = cuerpo.cut(caja(-vw, vw, vy0, vy1, zf - 0.1, z_piel + 0.01))
 
+# ---------- 6. Pestaña de llavero arriba (entre el hueco del sensor y la ranura de la tapa) ----------
+lz0, lz1 = LLAVERO_Z
+lr = LLAVERO_ANCHO / 2
+y_centro_arco = TECHO_Y + LLAVERO_ALTO - lr
+pestana = caja(-lr, lr, TECHO_Y - 0.5, y_centro_arco, lz0, lz1)
+pestana = pestana.fuse(Part.makeCylinder(lr, lz1 - lz0, V(0, y_centro_arco, lz0), V(0, 0, 1)))
+ha, hb = LLAVERO_HUECO
+hr = hb / 2
+hy = y_centro_arco - LLAVERO_HUECO_BAJA
+hueco_ll = caja(-ha / 2 + hr, ha / 2 - hr, hy - hr, hy + hr, lz0 - 1, lz1 + 1)
+hueco_ll = hueco_ll.fuse([Part.makeCylinder(hr, lz1 - lz0 + 2, V(sx * (ha / 2 - hr), hy, lz0 - 1), V(0, 0, 1))
+                          for sx in (-1, 1)])
+cuerpo = cuerpo.fuse(pestana.cut(hueco_ll))
+
 # ---------- Revisar y guardar ----------
 cuerpo = cuerpo.removeSplitter()
 for nombre, pieza in [("carcasa", cuerpo), ("soporte", soporte), ("tapa", tapa), ("barra", barra)]:
@@ -364,4 +385,16 @@ guardar(tapa, "Tapa_Trasera_colocada")
 guardar(acostar(tapa, 0), "Tapa_Trasera")            # cara de afuera hacia abajo, ceja hacia arriba
 guardar(barra, "Seguro_Pantalla_colocado")
 guardar(acostar(barra, 0), "Seguro_Pantalla")          # acostada, para imprimir
+# Ensamble (STEP con cada pieza por separado, ya en su lugar; SolidWorks lo abre como ensamble)
+doc = App.newDocument("Ensamble_BMO_v3")
+ensamble = doc.addObject("App::Part", "Ensamble_BMO_v3")
+for nombre, forma_pieza in [("Carcasa_BIMO_v3", carcasa_final), ("Soporte_XIAO", soporte),
+                            ("Tapa_Trasera", tapa), ("Seguro_Pantalla", barra)]:
+    parte = doc.addObject("App::Part", nombre)
+    solido = doc.addObject("Part::Feature", nombre + "_solido")
+    solido.Shape = forma_pieza
+    parte.addObject(solido)
+    ensamble.addObject(parte)
+doc.recompute()
+Import.export([ensamble], os.path.join(CARPETA, "Ensamble_BMO_v3.step"))
 print("Listo en", CARPETA, flush=True)
