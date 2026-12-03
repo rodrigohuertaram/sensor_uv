@@ -131,7 +131,10 @@ BOTON_HUECO_D = 10.0              # agujero original que se rellena
 BOTON_ADORNO_FONDO = 0.4          # círculo de adorno que se deja
 BOTON_ASIENTO = 6.3               # asiento cuadrado para el cuerpo del botón (6.0 + 0.3)
 BOTON_ASIENTO_FONDO = 1.0
-BOTON_RANURA = (7.4, 1.4)         # ranura para las 2 patas (sirve para patas a 4.5 o 6.5 mm)
+# Las 2 patas pasan por 2 agujeros (tubos) hacia adentro. Cada agujero es un poco alargado para que
+# sirva si las patas están a 4.5 o a 6.5 mm entre sí.
+BOTON_PATAS_X = (2.25, 3.25)      # distancia del centro a cada pata (para 4.5 y para 6.5 mm)
+BOTON_PATA_ANCHO = 1.2            # ancho de cada agujero (las patas miden ~0.7 x 0.3 mm)
 BOTON_REFUERZO_D = 11.0           # refuerzo redondo por dentro, detrás del botón
 BOTON_REFUERZO_GROSOR = 1.5
 # Pestaña de llavero arriba, al centro, entre el hueco del sensor (z > -8.0) y la ranura de la tapa (z < -15.85)
@@ -375,17 +378,19 @@ cuerpo = cuerpo.fuse(pestana.cut(hueco_ll))
 
 # ---------- 7. Botón "Ya me reapliqué" (táctil de 6 x 6 mm, 2 patas) ----------
 # Se rellena el agujero redondo de la cara; queda un círculo de adorno poco profundo, un asiento
-# cuadrado para el cuerpo del botón y una ranura por donde pasan las 2 patas hacia adentro. Por
-# dentro, un refuerzo redondo detrás del botón.
+# cuadrado para el cuerpo del botón y 2 agujeros (tubos) por donde pasan sus patas hacia adentro.
+# Por dentro, un refuerzo redondo detrás del botón.
 bx_, by_ = BOTON_CENTRO
 cuerpo = cuerpo.fuse([cilindro_z(bx_, by_, BOTON_HUECO_D + 0.1, zp - 0.05, FRENTE_Z),
                       cilindro_z(bx_, by_, BOTON_REFUERZO_D, zp - BOTON_REFUERZO_GROSOR, zp + 0.05)])
 cuerpo = cuerpo.cut(cilindro_z(bx_, by_, BOTON_HUECO_D, FRENTE_Z - BOTON_ADORNO_FONDO, FRENTE_Z + 1))
 bs = BOTON_ASIENTO / 2
 cuerpo = cuerpo.cut(caja(bx_ - bs, bx_ + bs, by_ - bs, by_ + bs, FRENTE_Z - BOTON_ASIENTO_FONDO, FRENTE_Z + 1))
-rl, ra = BOTON_RANURA
-cuerpo = cuerpo.cut(caja(bx_ - rl / 2, bx_ + rl / 2, by_ - ra / 2, by_ + ra / 2,
-                         zp - BOTON_REFUERZO_GROSOR - 1, FRENTE_Z + 1))
+pa, pb = BOTON_PATAS_X
+w = BOTON_PATA_ANCHO / 2
+for sx in (-1, 1):   # un agujero (tubo) para cada pata
+    cuerpo = cuerpo.cut(caja(bx_ + sx * (pa - w), bx_ + sx * (pb + w), by_ - w, by_ + w,
+                             zp - BOTON_REFUERZO_GROSOR - 1, FRENTE_Z + 1))
 
 # ---------- Revisar y guardar ----------
 cuerpo = cuerpo.removeSplitter()
