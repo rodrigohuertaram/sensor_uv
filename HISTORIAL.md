@@ -569,6 +569,7 @@ Diseño acordado para cuando se programe la placa:
 - El usuario va a usar un **botón táctil de 6 × 6 mm de 2 patas**. Se rellenó el agujero redondo de 10 mm de la cara (el botón rojo de BMO) y quedó: un **círculo de adorno** de 0.4 mm, un **asiento cuadrado de 6.3 × 6.3 × 1 mm** para el cuerpo del botón (que queda por fuera y se presiona directo) y una **ranura de 7.4 × 1.4 mm** por donde pasan las 2 patas hacia adentro (sirve para patas a 4.5 o 6.5 mm). Por dentro, un **refuerzo redondo** de 11 mm × 1.5 mm detrás del botón (la pared ahí mide solo 2 mm).
 - Comprobado: el botón entra en su asiento, las patas pasan y el refuerzo no choca con la pantalla. Las patas se doblan o se sueldan por dentro, y eso detiene el botón.
 - **Cambio a pedido del usuario:** se queda el asiento cuadrado, pero la ranura larga se cambió por **2 agujeros (tubos)** de 2.2 × 1.2 mm y 3.5 mm de largo, uno por pata, un poco alargados para que sirvan con patas a 4.5 o 6.5 mm. Se hizo también `Prueba_Boton.stl` (placa de 16 × 16 mm con lo mismo) para probar el botón antes de imprimir la carcasa.
+- **2026-12-03:** el usuario imprimió `Prueba_Boton` y **el botón entró bien**. La carcasa ya tiene exactamente el mismo asiento y los mismos tubos.
 
 ### Avances del dispositivo — 2026-11-30
 - El **sensor UV se probó al sol** y funcionó bien.
