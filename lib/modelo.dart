@@ -478,6 +478,7 @@ class ModeloUV extends ChangeNotifier {
 
   bool get usandoDispositivo => fuente == FuenteUV.dispositivo;
   bool get alarmaDispositivoSilenciada => datosDispositivo?.silenciada ?? false;
+  bool get dispositivoDormido => datosDispositivo?.dormido ?? false;
 
   Future<void> conectarDispositivo() async {
     if (conexion != EstadoConexion.desconectado) return;
@@ -509,9 +510,14 @@ class ModeloUV extends ChangeNotifier {
     if (usandoDispositivo) dispositivo.enviarOrden(ordenSilenciar);
   }
 
-  // El dispositivo se duerme (se despierta con su boton) y se desconecta solo
+  // Dormir y despertar solo desde la app (2026-12-02): dormido, el dispositivo apaga su pantalla
+  // y su sonido y pausa la cuenta, pero sigue conectado para poder despertarlo.
   void dormirDispositivo() {
     if (usandoDispositivo) dispositivo.enviarOrden(ordenDormir);
+  }
+
+  void despertarDispositivo() {
+    if (usandoDispositivo) dispositivo.enviarOrden(ordenDespertar);
   }
 
   void _alCambiarConexion(String estado) {

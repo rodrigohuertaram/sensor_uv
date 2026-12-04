@@ -12,7 +12,9 @@
 //     rea = toca reaplicar, sil = alarma silenciada, sol = hay sol, bat = batería en % (-1 = no se mide)
 //     uvs = UV del sensor, uvc = UV del clima (-1 = no hay o es viejo), ps/pc = % de credibilidad
 //     del sensor y del clima, som = se usó el mínimo en sombra. `uv` es el combinado (el que cuenta).
-//   Órdenes (los dos sentidos):  reaplicado | silenciar | dormir
+//     dor = dormido (2026-12-02): pantalla y avisos apagados, cuenta en pausa, Bluetooth prendido.
+//   Órdenes (los dos sentidos):  reaplicado | silenciar | dormir | despertar
+//     (dormir y despertar solo llegan desde la app; el botón de la placa no los usa)
 #pragma once
 
 #include <stddef.h>
@@ -31,6 +33,7 @@ constexpr const char *kNombreDispositivo = "Solaris Shield";
 constexpr const char *kOrdenReaplicado = "reaplicado";
 constexpr const char *kOrdenSilenciar = "silenciar";
 constexpr const char *kOrdenDormir = "dormir";
+constexpr const char *kOrdenDespertar = "despertar";
 
 // Lee una configuración. Parte de `actual` (lo que falte se queda igual).
 // Devuelve false si el texto no es válido (y no cambia `resultado`).
@@ -55,6 +58,7 @@ struct Estado {
   uint8_t pesoSensor;
   uint8_t pesoClima;
   bool sombra;
+  bool dormido;
 };
 
 void escribirEstado(const Estado &estado, char *destino, size_t tam);

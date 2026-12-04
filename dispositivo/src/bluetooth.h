@@ -16,6 +16,7 @@ struct Recibido {
   bool reaplicado = false;
   bool silenciar = false;
   bool dormir = false;
+  bool despertar = false;
 };
 // Devuelve true si llegó algo nuevo y lo copia en `r`.
 bool tomarRecibido(Recibido &r);

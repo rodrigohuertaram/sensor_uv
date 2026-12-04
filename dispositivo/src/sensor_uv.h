@@ -9,6 +9,10 @@ class SensorUV {
   bool hay() const { return hay_; }
   // Devuelve el índice UV más reciente (si el sensor aún no tiene lectura nueva, la anterior).
   float leer();
+  // Deja de medir (gasta menos) antes de apagar la placa; al prender, iniciar() lo vuelve a activar.
+  void apagar() {
+    if (hay_) ltr_.enable(false);
+  }
   uint32_t ultimasCuentas() const { return cuentas_; }
 
   // Sin sensor conectado se puede fijar un UV a mano desde el Monitor Serie (para pruebas).

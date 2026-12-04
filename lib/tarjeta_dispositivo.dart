@@ -100,6 +100,33 @@ class TarjetaDispositivo extends StatelessWidget {
           ),
         ];
       case EstadoConexion.conectado:
+        // Dormido desde la app (2026-12-02): pantalla y sonido apagados, cuenta en pausa
+        if (modelo.dispositivoDormido) {
+          return [
+            const _Renglon(
+              icono: Icons.bedtime,
+              texto:
+                  'Tu dispositivo está dormido: su pantalla y su sonido están '
+                  'apagados y la cuenta está en pausa.',
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: modelo.despertarDispositivo,
+                  icon: const Icon(Icons.wb_sunny_outlined),
+                  label: const Text('Despertar dispositivo'),
+                ),
+                TextButton(
+                  onPressed: modelo.desconectarDispositivo,
+                  child: const Text('Desconectar'),
+                ),
+              ],
+            ),
+          ];
+        }
         final silenciable =
             modelo.tocaReaplicar && !modelo.alarmaDispositivoSilenciada;
         return [
@@ -143,9 +170,9 @@ class TarjetaDispositivo extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('¿Dormir el dispositivo?'),
         content: const Text(
-          'Se apagan su pantalla, su sonido y su Bluetooth para ahorrar batería. '
-          'Para despertarlo hay que presionar el botón del dispositivo '
-          '(desde la app no se puede).',
+          'Se apagan su pantalla y su sonido y la cuenta se pone en pausa. '
+          'Sigue conectado: lo despiertas desde aquí con "Despertar dispositivo". '
+          'Para apagarlo del todo, usa su interruptor.',
         ),
         actions: [
           TextButton(

@@ -35,9 +35,9 @@ Los pines salen de `dispositivo/src/pines.h`: si se cambian ahí, cambiar tambi�
 | Botón | pata 1 | **D1** (GPIO3) |
 | | pata 2 | **GND** |
 | Antena | conector U.FL | conector de la antena de la XIAO (presionar hasta que haga "clic") |
-| Batería LiPo | rojo (+) | **pata del centro del interruptor** |
+| Batería LiPo | rojo (+) | **BAT+** (abajo de la placa) |
 | | negro (−) | **BAT−** (abajo de la placa) |
-| Interruptor | una pata de un lado | **BAT+** (abajo de la placa) |
+| ~~Interruptor~~ | — | **Ya no se usa (2026-12-04):** la batería va directo; se apaga manteniendo el botón 3 s y se prende con un toque. |
 | *(futuro)* Medir batería | divisor 2 × 220 kΩ | **D2** (GPIO4) |
 
 **No usar** los pines de las esquinas (**D0, D6, 5V, D7**): ahí van las patas de la base impresa. Tampoco D8 y D9 (pines de arranque).

@@ -63,11 +63,14 @@ void test_ida_y_vuelta() {
 }
 
 void test_estado() {
-  Estado e{5.24f, 0.426f, 36.6f, false, false, true, -1, 4.8f, 6.1f, 70, 30, false};
-  char texto[120];
+  Estado e{5.24f, 0.426f, 36.6f, false, false, true, -1, 4.8f, 6.1f, 70, 30, false, false};
+  char texto[128];
   escribirEstado(e, texto, sizeof(texto));
-  TEST_ASSERT_EQUAL_STRING("uv=5.2;av=43;min=37;rea=0;sil=0;sol=1;bat=-1;uvs=4.8;uvc=6.1;ps=70;pc=30;som=0",
+  TEST_ASSERT_EQUAL_STRING("uv=5.2;av=43;min=37;rea=0;sil=0;sol=1;bat=-1;uvs=4.8;uvc=6.1;ps=70;pc=30;som=0;dor=0",
                            texto);
+  e.dormido = true;
+  escribirEstado(e, texto, sizeof(texto));
+  TEST_ASSERT_NOT_NULL(strstr(texto, ";dor=1"));
 }
 
 void test_uv_del_clima() {

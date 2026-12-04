@@ -594,6 +594,17 @@ Diseño acordado para cuando se programe la placa:
   - **Programa de prueba**: orden `w` (prender todos los pixeles) y lecturas fallidas del sensor avisadas.
 - Probado el 2026-12-02 en la XIAO: elige 100 kHz con 0 fallas, el sensor lee bien y funcionan alarma, botón y app. **La imagen de la pantalla no se pudo comprobar** porque la pantalla está dañada; revisarla con la pantalla nueva.
 
+### Armado final: sin interruptor, apagar con el botón y dormir desde la app — 2026-12-04
+- **Carcasa armada** (estilo BMO) con la **pantalla nueva** (OLED 0.96" SSD1306 I2C, con patas ya soldadas): se ve completa y conecta por Bluetooth.
+- **Decisiones del usuario:**
+  - **Sensor UV totalmente descubierto**, por fuera de la carcasa, sin ventana ni lámina de PTFE (ya no hay que comprarla). Cuidar que no le caiga agua ni se raye.
+  - **Sin capacitor** en la pantalla: no es obligatorio (las fallas venían de la pantalla dañada; el programa reintenta lo que no llega).
+  - **Sin interruptor:** la batería (UNIT 103050, 1500 mAh) se suelda **directo** a BAT+ (rojo) y BAT− (negro), cortando el conector JST PH un cable a la vez (no había conector PH 2.0 en Steren).
+  - **Ya no se duerme sola** tras 30 min sin sol.
+- **Botón** (`src/main.cpp`): un toque = "Ya me reapliqué" (o despertar si está dormido); **mantenerlo 3 s = apagar** (sueño profundo, guarda la cuenta); un toque apagada = prender y seguir la cuenta. Orden `o` del Monitor Serie para apagar.
+- **Dormir y despertar desde la app**: "Dormir dispositivo" apaga la pantalla y el sonido y pausa la cuenta, pero deja el Bluetooth prendido; la app muestra "Despertar dispositivo". Nuevo dato `dor` en el Estado y orden `despertar` (placa y app, con sus pruebas: 30 en la app). Probado: la placa se durmió con la orden y despertó con `w` desde la computadora.
+- **Pendiente:** el **botón físico no hace contacto** dentro de la carcasa (al presionarlo ningún pin cambia): revisar cables, soldaduras y patas con el multímetro. Por eso **no se ha probado** apagar con 3 s ni prender con el botón. La XIAO quedó con el **programa en tiempo real** (`xiao_esp32c3`), ya no el de demo.
+
 ---
 
 ## 6. Mejoras a futuro

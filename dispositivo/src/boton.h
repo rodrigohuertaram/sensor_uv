@@ -22,6 +22,8 @@ class Boton {
     }
     return false;
   }
+  // true mientras está presionado (ya sin rebote). Se actualiza al llamar presionado().
+  bool estaAbajo() const { return estable_; }
 
  private:
   static constexpr uint32_t kAntirreboteMs = 30;

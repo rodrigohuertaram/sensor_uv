@@ -75,6 +75,18 @@ void main() {
     expect(e.sombra, isFalse);
   });
 
+  test('Se lee si el dispositivo está dormido', () {
+    final dormido = leerEstado(
+      'uv=0.0;av=10;min=80;rea=0;sil=0;sol=0;bat=-1;'
+      'uvs=0.0;uvc=-1.0;ps=100;pc=0;som=0;dor=1',
+    )!;
+    expect(dormido.dormido, isTrue);
+    final despierto = leerEstado(
+      'uv=5.2;av=43;min=37;rea=0;sil=0;sol=1;bat=-1',
+    )!;
+    expect(despierto.dormido, isFalse); // placas con el programa anterior
+  });
+
   test('Sombra y clima viejo', () {
     final sombra = leerEstado(
       'uv=5.0;av=1;min=90;rea=0;sil=0;sol=1;bat=-1;uvs=2.0;uvc=10.0;ps=70;pc=30;som=1',

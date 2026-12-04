@@ -7,12 +7,15 @@
 //   Estado (placa -> app, cada segundo):
 //     uv=5.2;av=43;min=37;rea=0;sil=0;sol=1;bat=-1;uvs=4.8;uvc=6.1;ps=70;pc=30;som=0
 //     (uv = combinado del sensor y el clima; uvs = sensor; uvc = clima, -1 si no hay;
-//      ps/pc = % de credibilidad de cada uno; som = se usó el mínimo en sombra)
-//   Órdenes (los dos sentidos): reaplicado | silenciar | dormir
+//      ps/pc = % de credibilidad de cada uno; som = se usó el mínimo en sombra;
+//      dor = dormido desde la app, 2026-12-02)
+//   Órdenes (los dos sentidos): reaplicado | silenciar | dormir | despertar
+//   (dormir y despertar solo los manda la app: el botón de la placa ya no despierta)
 
 const String ordenReaplicado = 'reaplicado';
 const String ordenSilenciar = 'silenciar';
 const String ordenDormir = 'dormir';
+const String ordenDespertar = 'despertar';
 
 // El nombre no puede llevar ";" ni "=" (separan los datos) y se corta a 30 letras como en la app.
 String limpiarNombre(String nombre) {
@@ -54,6 +57,7 @@ class EstadoDispositivo {
     required this.pesoSensor,
     required this.pesoClima,
     required this.sombra,
+    this.dormido = false,
   });
 
   final double
@@ -69,6 +73,8 @@ class EstadoDispositivo {
   final int pesoSensor; // % de credibilidad del sensor
   final int pesoClima; // % de credibilidad del clima
   final bool sombra; // se usó el mínimo en sombra (50 % del clima)
+  final bool
+  dormido; // dormido desde la app: pantalla y avisos apagados, cuenta en pausa
 }
 
 // Devuelve null si el texto no tiene el formato esperado
@@ -100,5 +106,6 @@ EstadoDispositivo? leerEstado(String texto) {
     pesoSensor: ps,
     pesoClima: int.tryParse(datos['pc'] ?? '') ?? (100 - ps),
     sombra: datos['som'] == '1',
+    dormido: datos['dor'] == '1',
   );
 }

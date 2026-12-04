@@ -48,6 +48,7 @@ class AlEscribirOrden : public BLECharacteristicCallbacks {
     if (valor == protocolo::kOrdenReaplicado) pendiente.reaplicado = true;
     else if (valor == protocolo::kOrdenSilenciar) pendiente.silenciar = true;
     else if (valor == protocolo::kOrdenDormir) pendiente.dormir = true;
+    else if (valor == protocolo::kOrdenDespertar) pendiente.despertar = true;
     hayPendiente = true;
     portEXIT_CRITICAL(&candado);
   }

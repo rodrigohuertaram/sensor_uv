@@ -76,9 +76,10 @@ void escribirEstado(const Estado &e, char *destino, size_t tam) {
   int av = static_cast<int>(e.avance * 100 + 0.5f);
   int min = static_cast<int>(e.restanteMin + 0.5f);
   snprintf(destino, tam,
-           "uv=%.1f;av=%d;min=%d;rea=%d;sil=%d;sol=%d;bat=%d;uvs=%.1f;uvc=%.1f;ps=%u;pc=%u;som=%d",
+           "uv=%.1f;av=%d;min=%d;rea=%d;sil=%d;sol=%d;bat=%d;uvs=%.1f;uvc=%.1f;ps=%u;pc=%u;som=%d;dor=%d",
            e.uvi, av, min, e.tocaReaplicar ? 1 : 0, e.silenciada ? 1 : 0, e.haySol ? 1 : 0,
-           e.bateria, e.uvSensor, e.uvClima, e.pesoSensor, e.pesoClima, e.sombra ? 1 : 0);
+           e.bateria, e.uvSensor, e.uvClima, e.pesoSensor, e.pesoClima, e.sombra ? 1 : 0,
+           e.dormido ? 1 : 0);
 }
 
 bool leerUvClima(const char *texto, float &uv, int &edadMin) {
